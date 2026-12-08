@@ -227,14 +227,14 @@ function createZXingEngine() {
 }
 
 async function createEngine() {
-    if ("BarcodeDetector" in window) {
-        try {
-            const supported = await window.BarcodeDetector.getSupportedFormats();
-            if (FORMATS.some((f) => supported.includes(f))) return createNativeEngine();
-        } catch (err) {
-            console.warn("BarcodeDetector indisponível, usando ZXing:", err);
-        }
-    }
+    // if ("BarcodeDetector" in window) {
+    //     try {
+    //         const supported = await window.BarcodeDetector.getSupportedFormats();
+    //         if (FORMATS.some((f) => supported.includes(f))) return createNativeEngine();
+    //     } catch (err) {
+    //         console.warn("BarcodeDetector indisponível, usando ZXing:", err);
+    //     }
+    // }
 
     return createZXingEngine();
 }
