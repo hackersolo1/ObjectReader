@@ -1484,6 +1484,25 @@ button {
     justify-content: center;
 }
 
+/* Ação de envio (concluir pendência) */
+.obj-result-actions {
+    width: 100%;
+    margin-top: 16px;
+}
+
+.obj-result-send {
+    width: 100%;
+    justify-content: center;
+}
+
+.obj-result-send:disabled,
+.obj-result-send:disabled:hover {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
 .obj-result-error {
     display: flex;
     flex-direction: column;

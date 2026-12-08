@@ -30,9 +30,40 @@ const needsPhoto = document.getElementById('needsPhoto');
 const objObs = document.getElementById("objObs");
 const objImage = document.getElementById("objImage");
 const takePhoto = document.getElementById("takePhoto");
+const sendObj = document.getElementById("sendObj");
 
 let engine = null;
 let scannedCode = "";
+let currentObj = null;
+let photoFile = null;
+
+function isInservivel(d) {
+    const estado = (d?.objState || "")
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .trim();
+
+    return estado === "inservivel";
+}
+
+// Inservível só libera o envio depois de ter foto (nova ou já salva no banco).
+function precisaNovaFoto(d) {
+    if (!isInservivel(d)) return false;
+
+    const temFoto = Boolean(photoFile) || Boolean(d.img_url && d.img_url !== "Sem imagem");
+    return !temFoto;
+}
+
+function updateSendState() {
+    const precisaFoto = precisaNovaFoto(currentObj);
+    if (!sendObj) return;
+
+    sendObj.disabled = !currentObj || precisaFoto;
+    sendObj.title = precisaFoto
+        ? "Tire a foto para liberar o envio"
+        : "Enviar objeto e marcar como concluído";
+}
 
 // Input de câmera/galeria criado sob demanda — o atributo capture abre a
 // câmera traseira direto no celular.
@@ -49,10 +80,13 @@ photoInput.addEventListener("change", () => {
     const file = photoInput.files?.[0];
     if (!file) return;
 
+    photoFile = file;
+
     if (objImage.src.startsWith("blob:")) URL.revokeObjectURL(objImage.src);
     objImage.src = URL.createObjectURL(file);
 
-    if (needsPhoto) needsPhoto.hidden = true;
+    if (needsPhoto) needsPhoto.hidden = !precisaNovaFoto(currentObj);
+    updateSendState();
     setStatus("Foto registrada!");
 });
 
@@ -211,11 +245,18 @@ async function createEngine() {
 
 function resetResult() {
     scannedCode = "";
+    currentObj = null;
+    photoFile = null;
+    photoInput.value = "";
+
     resultSpan.textContent = "Aguardando leitura...";
     resultDisplay.classList.remove("has-result");
     btnUse.style.display = "none";
     objPanel.style.display = "none";
     objError.style.display = "none";
+    if (needsPhoto) needsPhoto.hidden = true;
+    if (sendObj) updateSendState();
+    objImage.removeAttribute("src");
 }
 
 function onDetected(code) {
@@ -287,13 +328,13 @@ function showObjInfo(d) {
     if (objState) objState.textContent = d.objState;
     if (objObs) objObs.textContent = d.objObs || "-";
 
+    currentObj = d;
+    photoFile = null;
+    photoInput.value = "";
+
     // "Inservível" exige prova fotográfica (com ou sem acento/caixa).
-    const estado = (d.objState || "")
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
-        .toLowerCase()
-        .trim();
-    if (needsPhoto) needsPhoto.hidden = estado !== "inservivel";
+    if (needsPhoto) needsPhoto.hidden = !precisaNovaFoto(d);
+    updateSendState();
 
     objImage.src = d.img_url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSx8k7scWzVok_KNTIgvWUIx-eNyftqwOrx9g&s";
 
@@ -333,4 +374,66 @@ btnUse.addEventListener("click", async () => {
 
     showObjInfo(data);
     setStatus("Pronto para o próximo!");
+});
+
+sendObj?.addEventListener("click", async () => {
+    if (!currentObj || sendObj.disabled) return;
+
+    const obj = currentObj;
+    const local = (objLocalInput?.value || "").trim() || obj.objLocal || "Desconhecido";
+
+    sendObj.disabled = true;
+    setStatus("Enviando...");
+
+    let imgUrl = obj.img_url;
+    let imgName = obj.img_name;
+
+    try {
+        if (photoFile) {
+            const extensao = photoFile.name.split(".").pop()?.toLowerCase() || "jpg";
+            imgName = `${obj.objCode}-${Date.now()}.${extensao}`;
+
+            if (obj.img_name) {
+                await supabaseC.storage.from("codeReaderImgFiles").remove(`private/${obj.img_name}`);
+            }
+
+            const { error: uploadError } = await supabaseC.storage
+                .from("codeReaderImgFiles")
+                .upload(`private/${imgName}`, photoFile);
+
+            if (uploadError) throw uploadError;
+
+            const { data: publicUrl } = supabaseC.storage
+                .from("codeReaderImgFiles")
+                .getPublicUrl(`private/${imgName}`);
+
+            imgUrl = publicUrl.publicUrl;
+        }
+
+        const atualizacao = { objLocal: local, pendencia: false };
+        if (photoFile) {
+            atualizacao.img_url = imgUrl;
+            atualizacao.img_name = imgName;
+        }
+
+        const { error: updateError } = await supabaseC
+            .from("ObjInfo")
+            .update(atualizacao)
+            .eq("objCode", obj.objCode);
+
+        if (updateError) throw updateError;
+
+        currentObj = { ...obj, ...atualizacao };
+        photoFile = null;
+        photoInput.value = "";
+        if (needsPhoto) needsPhoto.hidden = !precisaNovaFoto(currentObj);
+        updateSendState();
+
+        setStatus("Objeto enviado! Pendência concluída.");
+        document.dispatchEvent(new CustomEvent("objinfo:updated"));
+    } catch (err) {
+        console.error("Erro ao enviar o objeto:", err);
+        setStatus(err?.message || "Erro ao enviar o objeto.", true);
+        updateSendState();
+    }
 });

@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const supabaseC = supabase.createClient(
+    const supabaseC = window.supabase.createClient(
         "https://ymsyjydtpfvckmfrluvj.supabase.co",
         "sb_publishable_DF1WMDX9qH_FgtXFllllrw_GFuQnrsD",
     );
@@ -233,6 +233,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById("goToScanner")?.addEventListener("click", () => showPage("scanner"));
+
+    // O scanner envia a pendência no Supabase; recarrega a tabela/lista da escola atual.
+    document.addEventListener("objinfo:updated", () => {
+        const escola = escolaSelecionada?.value;
+        if (escola) loadDatabase(escola);
+    });
 
     const headerAvatarIcon = document.getElementById("headerAvatarIcon");
     const headerAvatarImg = document.getElementById("headerAvatarImg");
