@@ -1,597 +1,66 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Object Reader</title>
-    <link rel="stylesheet" href="style.css" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap"
-        rel="stylesheet" />
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="shortcut icon" href="assets/favicon.png" type="image/x-icon">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="shortcut icon" href="assets/favicon.png" type="image/png">
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
 
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .loader {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .loader__spinner {
+            width: 28px;
+            height: 28px;
+            border: 3px solid rgba(226, 232, 240, 0.25);
+            border-top-color: #e2e8f0;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
 </head>
 
 <body>
-    <div class="sidebar-overlay" id="overlay"></div>
-
-    <!-- ============================================================
-       SIDEBAR
-  ============================================================ -->
-    <aside class="sidebar" id="sidebar">
-        <div class="sidebar-logo">
-            <span>Object</span>
-            <span>Reader</span>
-            <small>Patrimônio Escolar</small>
-        </div>
-
-        <nav class="sidebar-nav">
-            <div class="nav-label">Principal</div>
-            <div class="nav-item active" data-page="inicio">
-                <i data-lucide="layout-dashboard"></i> Início
-            </div>
-
-
-            <div class="nav-label">Ações</div>
-            <div class="nav-item" data-page="scanner">
-                <i data-lucide="scan-qr-code"></i> Escanear
-            </div>
-            <div class="nav-item" data-page="dados">
-                <i data-lucide="database"></i> Dados
-            </div>
-            <div class="nav-item" data-page="historico">
-                <i data-lucide="history"></i> Histórico
-            </div>
-
-            <div class="nav-label">Sistema</div>
-            <div class="nav-item" data-page="informacoes">
-                <i data-lucide="book-text"></i> Informações Técnicas
-            </div>
-        </nav>
-
-        <div class="sidebar-footer">
-            <div class="sidebar-user">
-                <div class="user-info" id="userInfo">
-                    <div class="user-name" id="userName"></div>
-                    <div class="user-role" id="userRole"></div>
-                </div>
-            </div>
-        </div>
-    </aside>
-
-    <!-- ============================================================
-       APP WRAPPER
-  ============================================================ -->
-    <div class="app-wrapper">
-        <div class="main-content">
-
-            <!-- MOBILE HEADER -->
-            <header class="mobile-header">
-                <div class="mobile-logo">Object<br />Reader</div>
-            </header>
-
-            <!-- DESKTOP HEADER -->
-            <header class="top-header">
-                <div class="header-title" id="headerTitle">inicio</div>
-                <div class="header-actions">
-                    <button class="icon-btn" id="icon-btn">
-                        <img src="#" alt="headerAvatarImg" id="headerAvatarImg" title="Clique aqui para fazer Logout">
-                        <i data-lucide="circle-user" id="headerAvatarIcon"></i>
-                    </button>
-                </div>
-            </header>
-
-            <!-- ── INÍCIO ── -->
-            <div class="page active" data-page="inicio">
-                <!-- Hero -->
-                <div class="hero-banner">
-                    <div class="hero-greeting" id="heroGreeting"></div>
-                    <div class="hero-title">Patrimônio escolar</div>
-                    <div class="stat-card">
-                        <div class="stat-info">
-                            <div class="stat-label">Total Ativo</div>
-                            <div class="stat-number" id="statTotal">—</div>
-                            <div class="stat-sub" id="statSub">carregando...</div>
-                        </div>
-                        <div class="stat-icon">
-                            <i data-lucide="archive"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="login-warning-banner" id="loginBanner">
-                    <div class="login-warning-text">
-                        <i data-lucide="info"></i>
-                        <span><strong>Atenção:</strong> Você não fez login. Por isso, apenas vai poder ler os dados (não
-                            será possível adicionar ou editar itens).</span>
-                    </div>
-                    <button id="btnLoginGoogle" class="btn-google">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18">
-                            <path fill="currentColor"
-                                d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" />
-                        </svg>
-                        Login com Google
-                    </button>
-                </div>
-            </div>
-
-            <!-- ── SCANNER ── -->
-            <div class="page" data-page="scanner">
-                <div class="page-content">
-                    <div class="page-header-row desktop-only">
-                        <h2 class="page-main-title">Scanner de Código</h2>
-                    </div>
-
-                    <div class="scanner-layout">
-                        <!-- Camera card -->
-                        <div class="section-card scanner-card">
-                            <div class="section-header desktop-only">
-                                <div class="section-title">Câmera</div>
-                                <div class="scanner-status-badge" id="scannerBadge">
-                                    <span class="badge-dot"></span> Inativo
-                                </div>
-                            </div>
-
-                            <div class="scanner-viewport" id="scannerViewport">
-                                <div class="scanner-idle-screen" id="idleScreenId">
-                                    <i data-lucide="scan-qr-code"></i>
-                                    <p>Câmera inativa</p>
-                                    <span>Clique em "Iniciar Scanner" para começar</span>
-                                </div>
-                                <video id="scannerVideo" autoplay playsinline style="display: none"></video>
-                                <div class="laser" id="laser" style="display: none"></div>
-                            </div>
-
-                            <div class="result-display mobile-only" id="mobileResultDisplay">
-                                <i data-lucide="barcode"></i>
-                                <span id="resultSpan">Aguardando leitura...</span>
-                            </div>
-
-                            <div class="scanner-controls">
-                                <button class="btn-primary" id="btnStart">
-                                    <i data-lucide="play"></i> Iniciar Scanner
-                                </button>
-                                <button class="btn-secondary" id="btnStop" style="display: none">
-                                    <i data-lucide="square"></i> Pausar
-                                </button>
-                                <button class="btn-success mobile-only" id="btnUse" style="display: none">
-                                    <i data-lucide="check"></i> Usar Código
-                                </button>
-                                <a href="#objImage" id="goToBellow" style="display: none;"></a>
-                            </div>
-                            <p class="status" id="statusMsg">Certifique-se de usar Chrome ou Edge.</p>
-                        </div>
-
-                        <!-- Side panel (desktop) / result panel (mobile) -->
-
-                        <!-- Object found panel -->
-                        <div class="section-card obj-result-panel" id="objPanel" style="display:none;">
-                            <div class="section-header">
-                                <div class="section-title">Objeto Encontrado</div>
-                            </div>
-                            <div class="obj-result-loading" id="objLoading">
-                                <i data-lucide="loader-circle"></i>
-                                <span>Consultando banco de dados...</span>
-                            </div>
-                            <div class="obj-result-content" id="objContent" style="display:none;">
-                                <div class="obj-result-icon">📦</div>
-                                <div class="obj-result-name" id="objName">—</div>
-                                <div class="obj-result-rows">
-                                    <div class="obj-result-row">
-                                        <span class="obj-result-label"><i data-lucide="barcode"></i> Código</span>
-                                        <span class="obj-result-value" id="objCode">—</span>
-                                    </div>
-                                    <div class="obj-result-row">
-                                        <span class="obj-result-label"><i data-lucide="map-pin"></i> Local</span>
-                                        <span class="obj-result-value" id="objLocal">—</span>
-                                    </div>
-                                    <div class="obj-result-row">
-                                        <span class="obj-result-label"><i data-lucide="tag"></i> Estado</span>
-                                        <span id="objState">—</span>
-                                    </div>
-                                    <div class="obj-result-row">
-                                        <span class="obj-result-label"><i data-lucide="book"></i> Observações</span>
-                                        <span id="objObs">-</span>
-                                    </div>
-                                    <div class="obj-result-row">
-                                        <img id="objImage">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="obj-result-error" id="objError" style="display:none;">
-                                <i data-lucide="circle-x"></i>
-                                <span>Objeto não encontrado no sistema.</span>
-                            </div>
-                        </div>
-
-                        <!-- Instructions (desktop only) -->
-                        <div class="section-card desktop-only" id="instructionsPanel">
-                            <div class="section-header">
-                                <div class="section-title">Instruções</div>
-                            </div>
-                            <ul class="instruction-list">
-                                <li><i data-lucide="circle-check"></i> Use Chrome ou Edge</li>
-                                <li><i data-lucide="circle-check"></i> Aponte para o código de barras</li>
-                                <li><i data-lucide="circle-check"></i> A detecção é automática</li>
-                                <li><i data-lucide="circle-check"></i> Clique em "Usar Este Código" para confirmar
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ── DADOS ── -->
-        <div class="page" data-page="dados">
-            <div class="page-content">
-                <div class="page-header-row">
-                    <h2 class="page-main-title">Gerenciar Dados</h2>
-                    <div>
-                        <button class="btn-primary" id="btnAddItem">
-                            <i data-lucide="plus"></i>
-                            <span class="desktop-only">Novo Item</span>
-                            <span class="mobile-only">Novo</span>
-                        </button>
-                        <button class="btn-secondary mobile-only" id="openBottomSheetBtn">
-                            <i data-lucide="ellipsis"></i>
-                        </button>
-                        <button class="btn-secondary desktop-only" id="exportPdfBtnData">
-                            <i data-lucide="file-text"></i>
-                            <span>Exportar em PDF</span>
-                            <i data-lucide="loader-circle" class="loaderI" style="opacity: 0;"></i>
-                        </button>
-                    </div>
-                </div>
-
-
-
-                <!-- Add form -->
-                <div class="section-card add-form" id="addForm" style="display: none; margin-top: 20px">
-                    <div class="section-header">
-                        <div class="section-title">Adicionar Novo Item</div>
-                        <button class="btn-ghost" id="closeForm">
-                            <i data-lucide="x"></i>
-                        </button>
-                    </div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Nome do Item</label>
-                            <input type="text" placeholder="Ex: Cadeira Ergonômica" id="objNameInput" />
-                        </div>
-                        <div class="form-group">
-                            <label>Código de Barras</label>
-                            <input type="text" placeholder="Ex: 7891234567890" id="objCodeInput" />
-                            <button id="goToScanner" class="btn-secondary" style="margin-top: 8px; font-size: 14px;">
-                                Não tem o código? Ir para o Scanner
-                                <i data-lucide="scan-qr-code"></i>
-                            </button>
-                        </div>
-                        <div class="form-group">
-                            <label>Local</label>
-                            <select id="objLocalInput">
-                                <option>Sala</option>
-                                <option>Secretaria</option>
-                                <option>Lab 01 (técnico)</option>
-                                <option>Lab 02 (uso geral)</option>
-                                <option>Biblioteca</option>
-                                <option>Pedagogia</option>
-                                <option>Outro</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Estado</label>
-                            <select id="objStateInput">
-                                <option>Novo</option>
-                                <option>Bom</option>
-                                <option>Regular</option>
-                                <option>Inservível</option>
-                            </select>
-                        </div>
-                        <div class="form-group full-span">
-                            <label>Observações</label>
-                            <textarea
-                                placeholder="Informações adicionais. Se você selecionou 'outro' no campo 'local', por favor, especificar aqui, pois ninguém é vidente para saber onde está o objeto!"
-                                id="objObsInput"></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label>Imagem</label>
-                            <input type="file" id="objImageInput">
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button class="btn-secondary" id="cancelForm">Cancelar</button>
-                        <button class="btn-primary" id="btnSave">
-                            <i data-lucide="save"></i> Salvar Item
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Edit form -->
-                <div class="section-card edit-form" id="editForm" style="display: none; margin-top: 20px">
-                    <div class="section-header">
-                        <div class="section-title">Editar item</div>
-                        <button class="btn-ghost" id="closeEditForm">
-                            <i data-lucide="x"></i>
-                        </button>
-                    </div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Nome do Item</label>
-                            <input type="text" placeholder="Ex: Cadeira Ergonômica" id="objNameInputEdit" />
-                        </div>
-                        <div class="form-group">
-                            <label>Código de Barras</label>
-                            <input type="text" placeholder="Ex: 7891234567890" id="objCodeInputEdit" />
-                        </div>
-                        <div class="form-group">
-                            <label>Local</label>
-                            <select id="objLocalInputEdit">
-                                <option>Sala</option>
-                                <option>Secretaria</option>
-                                <option>Lab 01 (técnico)</option>
-                                <option>Lab 02 (uso geral)</option>
-                                <option>Biblioteca</option>
-                                <option>Pedagogia</option>
-                                <option>Outro</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Estado</label>
-                            <select id="objStateInputEdit">
-                                <option>Novo</option>
-                                <option>Bom</option>
-                                <option>Regular</option>
-                                <option>Inservível</option>
-                            </select>
-                        </div>
-                        <div class="form-group full-span">
-                            <label>Observações</label>
-                            <textarea
-                                placeholder="Informações adicionais. Se você selecionou 'outro' no campo 'local', por favor, especificar aqui, pois ninguém é vidente para saber onde está o objeto!"
-                                id="objObsInputEdit"></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label>Imagem</label>
-                            <input type="file" id="objImageInputEdit">
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button class="btn-secondary" id="cancelEditForm">Cancelar</button>
-                        <button class="btn-primary" id="btnSaveEdit">
-                            <i data-lucide="save"></i> Atualizar item
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Data table (desktop) / card list (mobile) -->
-                <div class="section-card desktop-only" style="margin-top: 20px">
-                    <div class="section-header">
-                        <div class="section-title">Todos os Itens</div>
-                    </div>
-                    <table class="history-table">
-                        <thead>
-                            <tr>
-                                <th>Nome</th>
-                                <th>Código</th>
-                                <th>Local</th>
-                                <th>Estado</th>
-                                <th>Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="dataTableBody"></tbody>
-                    </table>
-                </div>
-
-                <div class="recent-list mobile-only" id="dataList" style="margin-top: 12px"></div>
-            </div>
-        </div>
-
-        <!-- ── INFORMAÇÕES TÉCNICAS ── -->
-        <div class="page" data-page="informacoes">
-            <div class="page-content">
-                <div class="page-header-row">
-                    <h2 class="page-main-title">Informações Técnicas</h2>
-                </div>
-                <div class="info-grid">
-                    <div class="section-card info-card-main">
-                        <div class="info-badge"><i data-lucide="cpu"></i></div>
-                        <h3 class="info-title">Object Reader</h3>
-                        <p class="info-version">Versão 1.0.0</p>
-                        <p class="info-desc">
-                            Sistema de gestão de patrimônio escolar com leitura de
-                            código de barras via câmera, desenvolvido para uso interno e
-                            integração com o núcleo de educação.
-                        </p>
-                    </div>
-
-                    <div class="section-card">
-                        <div class="section-header">
-                            <div class="section-title">Stack Tecnológico</div>
-                        </div>
-                        <ul class="tech-list">
-                            <li><i data-lucide="file-code-2"></i><span><strong>HTML5</strong> — Estrutura
-                                    semântica</span></li>
-                            <li><i data-lucide="palette"></i><span><strong>CSS3</strong> — Grid, Flexbox, Custom
-                                    Properties</span></li>
-                            <li><i data-lucide="braces"></i><span><strong>JavaScript</strong> — Vanilla JS, sem
-                                    frameworks</span></li>
-                            <li><i data-lucide="scan-qr-code"></i><span><strong>BarcodeDetector API</strong> —
-                                    Leitura nativa</span></li>
-                            <li><i data-lucide="shapes"></i><span><strong>Lucide Icons</strong> — Ícones SVG</span>
-                            </li>
-                            <li><i data-lucide="type"></i><span><strong>Google Fonts</strong> — Syne + DM
-                                    Sans</span></li>
-                        </ul>
-                    </div>
-
-                    <div class="section-card">
-                        <div class="section-header">
-                            <div class="section-title">Compatibilidade</div>
-                        </div>
-                        <ul class="tech-list">
-                            <li><i data-lucide="check-circle-2" style="color: var(--green-text)"></i><span>Google
-                                    Chrome (recomendado)</span></li>
-                            <li><i data-lucide="check-circle-2" style="color: var(--green-text)"></i><span>Microsoft
-                                    Edge</span></li>
-                            <li><i data-lucide="check-circle-2" style="color: var(--green-text)"></i><span>Android —
-                                    Chrome</span></li>
-                            <li><i data-lucide="x-circle" style="color: var(--red-text)"></i><span>Firefox —
-                                    BarcodeDetector não suportado</span></li>
-                            <li><i data-lucide="x-circle" style="color: var(--red-text)"></i><span>Safari —
-                                    BarcodeDetector não suportado</span></li>
-                        </ul>
-                    </div>
-
-                    <div class="section-card">
-                        <div class="section-header">
-                            <div class="section-title">Formatos Suportados</div>
-                        </div>
-                        <div class="barcode-grid">
-                            <div class="barcode-chip">Code 128</div>
-                            <div class="barcode-chip">EAN-13</div>
-                            <div class="barcode-chip">Code 39</div>
-                            <div class="barcode-chip">QR Code</div>
-                            <div class="barcode-chip">Data Matrix</div>
-                            <div class="barcode-chip">PDF417</div>
-                        </div>
-                    </div>
-
-                    <div class="section-card full-info-span">
-                        <div class="section-header">
-                            <div class="section-title">Arquitetura do Projeto</div>
-                        </div>
-                        <div class="arch-list">
-                            <div class="arch-item">
-                                <div class="arch-icon"><i data-lucide="file-code"></i></div>
-                                <div>
-                                    <div class="arch-name">index.html</div>
-                                    <div class="arch-desc">
-                                        Estrutura unificada da aplicação. Páginas renderizadas via JS com
-                                        show/hide por <code>data-page</code>. Layout responsivo via CSS.
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="arch-item">
-                                <div class="arch-icon"><i data-lucide="paintbrush"></i></div>
-                                <div>
-                                    <div class="arch-name">style.css</div>
-                                    <div class="arch-desc">
-                                        Estilos organizados por seções com CSS Custom Properties para
-                                        theming e media queries para responsividade mobile/desktop.
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="arch-item">
-                                <div class="arch-icon"><i data-lucide="zap"></i></div>
-                                <div>
-                                    <div class="arch-name">script.js</div>
-                                    <div class="arch-desc">
-                                        Lógica de navegação SPA-like, BarcodeDetector API,
-                                        gerenciamento de câmera e renderização dinâmica de listas.
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="section-card full-info-span">
-                        <div class="section-header">
-                            <div class="section-title">Desenvolvimento</div>
-                        </div>
-                        <div class="arch-list">
-                            <div class="arch-item">
-                                <div class="arch-icon"><i data-lucide="code-2"></i></div>
-                                <div class="arch-name">Criado por:</div>
-                                <div class="arch-desc">Paulo G.</div>
-                            </div>
-                            <div class="arch-item">
-                                <div class="arch-icon"><i data-lucide="contact-round"></i></div>
-                                <div class="arch-name">GitHub:</div>
-                                <div class="arch-desc">
-                                    <a href="https://github.com/hackersolo1/" target="_blank" style="color: var(--purple); text-decoration: none;">@hackersolo1</a>
-                                </div>
-                            </div>
-                            <div class="arch-item">
-                                <div class="arch-icon"><i data-lucide="message-square"></i></div>
-                                <div class="arch-name">Suporte/Contato:</div>
-                                <div class="arch-desc">(41) 99865-6934.</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="page historico" data-page="historico" >
-            <div class="page-content">
-                <div class="page-header-row">
-                    <h2 class="page-main-title">Histórico</h2>
-                </div>
-                <div class="section-card desktop-only" style="margin-top: 20px;">
-                    <div class="section-title">Histórico de objetos (adições, remoções e modificações)</div>
-                </div>
-                <table class="history-table desktop-only">
-                    <thead>
-                        <tr>
-                            <th>Nome</th>
-                            <th>Data</th>
-                            <th>Modificador</th>
-                            <th>Tipo</th>
-                        </tr>
-                    </thead>
-                    <tbody id="dataHistoryBody"></tbody>
-                </table>
-                <div class="recent-list mobile-only" id="historyList" style="margin-top: 12px;"></div>
-            </div>
-        </div>
-
-        <div class="bottom-sheet mobile-only" id="bottom-sheet">
-            <div class="bottom-sheet-background" id="bottom-sheet-background"></div>
-            <div class="bottom-sheet-window">
-                <div class="bottom-sheet-window-header">
-                    <span class="bottom-sheet-window-demarc"></span>
-                </div>
-                <div class="bottom-sheet-window-body">
-                    <button class="bottom-sheet-btn" id="goToHistory">
-                        <i data-lucide="scroll"></i> Histórico
-                    </button>
-                    <button class="bottom-sheet-btn" id="exportPdfBtn">
-                        <i data-lucide="file-text"></i> Exportar em PDF
-                        <i data-lucide="loader-circle" class="loaderI" style="opacity: 0;"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
+    <div class="loader">
+        <div class="loader__spinner"></div>
+        <span>Carregando...</span>
     </div>
-    <!-- /main-content -->
-    <!-- /app-wrapper -->
 
-    <!-- BOTTOM NAV (mobile only) -->
-    <nav class="bottom-nav">
-        <div class="bottom-nav-items">
-            <button class="bottom-nav-item active" data-nav="inicio">
-                <i data-lucide="house"></i><span>Início</span>
-            </button>
-            <button class="bottom-nav-item" data-nav="dados">
-                <i data-lucide="database"></i><span>Dados</span>
-            </button>
-            <button class="bottom-nav-center" id="scanBtn" data-nav="scanner">
-                <i data-lucide="scan-qr-code"></i>
-            </button>
-            <button class="bottom-nav-item" data-nav="informacoes">
-                <i data-lucide="book-text"></i><span>Inf. Téc.</span>
-            </button>
-            <button class="bottom-icon-btn icon-btn bottom-nav-item" id="bottom-icon-btn">
-                <img src="#" alt="headerAvatarImg" id="AvatarImgBottom">
-                <i data-lucide="circle-user" id="AvatarIconBottom"></i>
-            </button>
-        </div>
-    </nav>
-
-    <script src="script.js"></script>
+    <script>
+        // Ponto de entrada único: manda para o dashboard (que já redireciona
+        // para login.html caso não exista sessão), preservando query/hash
+        // caso o Supabase esteja devolvendo o fluxo OAuth aqui.
+        const destination = new URL('HTML/index.html', window.location.href);
+        destination.search = window.location.search;
+        destination.hash = window.location.hash;
+        window.location.replace(destination.href);
+    </script>
 </body>
 
 </html>

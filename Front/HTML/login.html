@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Object Reader - Patrimônio Escolar</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <link rel="stylesheet" href="../CSS/login.css">
+</head>
+
+<body class="login-page">
+
+    <main class="login">
+        <!-- Mascote / Ícone -->
+        <div class="login__brand">
+            <div class="brand-badge">
+                <span class="material-symbols-outlined brand-badge__icon">qr_code_scanner</span>
+            </div>
+            <div class="brand-badge__check">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">verified</span>
+            </div>
+        </div>
+
+        <!-- Textos -->
+        <div class="login__header">
+            <h1 class="login__title">Object Reader</h1>
+            <p class="login__subtitle">Patrimônio Escolar</p>
+        </div>
+
+        <!-- Ação -->
+        <div class="login__actions">
+            <button class="btn btn--google btn--block" type="button" id="loginBtn">
+                <svg class="btn__icon" aria-hidden="true" viewBox="0 0 24 24">
+                    <path
+                        d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97z"
+                        fill="#4285F4"></path>
+                    <path
+                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+                        fill="#34A853"></path>
+                    <path
+                        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+                        fill="#FBBC05"></path>
+                    <path
+                        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+                        fill="#EA4335"></path>
+                </svg>
+                <span>Fazer login com @escola</span>
+            </button>
+        </div>
+
+        <!-- Rodapé -->
+        <div class="login__footer">
+            <p class="login__hint">
+                Acesso exclusivo com sua conta institucional do Google
+            </p>
+        </div>
+    </main>
+
+    <script src="../JS/login.js"></script>
+
+</body>
+
+</html>

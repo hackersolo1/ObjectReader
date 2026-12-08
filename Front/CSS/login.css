@@ -1,0 +1,266 @@
+/* ============================================
+   Tokens de Design (extraídos do tailwind.config)
+   ============================================ */
+:root {
+    /* Cores */
+    --color-primary: #6a5f00;
+    --color-primary-container: #ffe600;
+
+    --color-secondary: #6c45c0;
+    --color-on-secondary: #ffffff;
+
+    --color-surface: #f9f9f9;
+    --color-surface-lowest: #ffffff;
+    --color-surface-container-low: #f3f3f3;
+
+    --color-on-surface: #1a1c1c;
+    --color-on-surface-variant: #4b4731;
+
+    --color-outline: #7c775f;
+
+    /* Tipografia */
+    --font-display: "Plus Jakarta Sans", sans-serif;
+    --font-body: "Inter", sans-serif;
+
+    /* Bordas */
+    --radius-default: 0.25rem;
+    /* 4px */
+    --radius-lg: 0.5rem;
+    /* 8px */
+    --radius-xl: 0.75rem;
+    /* 12px */
+    --radius-full: 9999px;
+
+    /* Transições */
+    --transition-fast: 200ms ease;
+}
+
+/* ============================================
+   Reset Básico
+   ============================================ */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+    font-family: inherit;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+/* ============================================
+   Bloco: login-page (body)
+   ============================================ */
+.login-page {
+    min-height: 100vh;
+    width: 100%;
+    background-color: var(--color-primary-container);
+    color: var(--color-on-surface);
+    font-family: var(--font-display);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    /* p-8 do Tailwind */
+}
+
+/* Seleção de texto customizada */
+.login-page ::selection {
+    background-color: var(--color-secondary);
+    color: var(--color-on-secondary);
+}
+
+/* ============================================
+   Bloco: login (main)
+   ============================================ */
+.login {
+    width: 100%;
+    max-width: 28rem;
+    /* max-w-md = 448px */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+/* ============================================
+   Bloco: brand-badge
+   ============================================ */
+.login__brand {
+    position: relative;
+    margin-bottom: 32px;
+}
+
+.brand-badge {
+    width: 96px;
+    /* w-24 */
+    height: 96px;
+    /* h-24 */
+    border-radius: var(--radius-xl);
+    /* 12px */
+    background-color: var(--color-on-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 16px 32px rgba(26, 28, 28, 0.14);
+}
+
+.brand-badge__icon {
+    color: var(--color-primary-container);
+    font-size: 48px;
+    /* text-5xl */
+}
+
+/* Selo de verificado no canto */
+.brand-badge__check {
+    position: absolute;
+    bottom: -8px;
+    right: -8px;
+    width: 36px;
+    /* w-9 */
+    height: 36px;
+    /* h-9 */
+    border-radius: var(--radius-full);
+    background-color: var(--color-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(108, 69, 192, 0.35);
+
+    /* Simula o ring-4 ring-primary-container */
+    border: 4px solid var(--color-primary-container);
+}
+
+.brand-badge__check .material-symbols-outlined {
+    color: var(--color-on-secondary);
+    font-size: 18px;
+    /* text-lg */
+}
+
+/* ============================================
+   Bloco: login__header
+   ============================================ */
+.login__header {
+    margin-bottom: 40px;
+    /* mb-10 */
+}
+
+.login__title {
+    margin: 0 0 8px 0;
+    /* mb-2 */
+    font-family: var(--font-display);
+    font-size: 36px;
+    /* text-4xl */
+    font-weight: 800;
+    /* font-extrabold */
+    letter-spacing: -0.025em;
+    /* tracking-tight */
+    color: var(--color-on-surface);
+}
+
+.login__subtitle {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    /* text-lg */
+    font-weight: 600;
+    /* font-semibold */
+    letter-spacing: -0.025em;
+    color: var(--color-on-surface-variant);
+}
+
+/* ============================================
+   Bloco: login__actions (área do botão)
+   ============================================ */
+.login__actions {
+    width: 100%;
+}
+
+/* ============================================
+   Bloco: btn
+   ============================================ */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    /* gap-3.5 */
+    height: 56px;
+    /* h-14 */
+    padding: 0 32px;
+    /* px-8 */
+    border-radius: var(--radius-full);
+    font-family: var(--font-display);
+    font-weight: 700;
+    /* font-bold */
+    font-size: 16px;
+    /* text-base */
+    transition: all var(--transition-fast);
+}
+
+.btn--block {
+    width: 100%;
+}
+
+.btn--google {
+    background-color: var(--color-surface-lowest);
+    color: var(--color-on-surface);
+    box-shadow: 0 12px 32px rgba(26, 28, 28, 0.08);
+}
+
+.btn--google:hover {
+    box-shadow: 0 16px 36px rgba(26, 28, 28, 0.12);
+    transform: translateY(-2px);
+    /* hover:-translate-y-0.5 */
+}
+
+.btn--google:active {
+    transform: scale(0.95);
+    /* active:scale-95 */
+}
+
+.btn--google:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(108, 69, 192, 0.3);
+    /* focus:ring-4 focus:ring-secondary/30 */
+}
+
+.btn__icon {
+    width: 20px;
+    /* w-5 */
+    height: 20px;
+    /* h-5 */
+    flex-shrink: 0;
+}
+
+/* ============================================
+   Bloco: login__footer / hint
+   ============================================ */
+.login__footer {
+    margin-top: 20px;
+    /* mt-5 */
+}
+
+.login__hint {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 12px;
+    /* text-xs */
+    font-weight: 500;
+    color: rgba(75, 71, 49, 0.9);
+    /* text-on-surface-variant/90 */
+}

@@ -286,7 +286,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             console.log("s");
         }
-    }
+    };
 
     async function loadObjects() {
         const { data, error } = await supabaseC.from("ObjInfo").select("*");
@@ -719,7 +719,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnStart = document.getElementById("btnStart");
     const btnStop = document.getElementById("btnStop");
     const resultSpan = document.getElementById("resultSpan");
-    const resultDisplay = document.getElementById("objPanel");
     const btnUse = document.getElementById("btnUse");
     const goToBellow = document.getElementById('goToBellow');
 

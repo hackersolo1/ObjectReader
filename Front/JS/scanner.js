@@ -1,0 +1,336 @@
+const supabaseC = window.supabase.createClient(
+    "https://ymsyjydtpfvckmfrluvj.supabase.co",
+    "sb_publishable_DF1WMDX9qH_FgtXFllllrw_GFuQnrsD",
+);
+
+const ZXING_URL = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+const FORMATS = ["ean_13", "code_128", "qr_code", "upc_a"];
+
+const scannerBadge = document.getElementById('scannerBadge');
+const btnStart = document.getElementById("btnStart");
+const btnStop = document.getElementById("btnStop");
+const btnUse = document.getElementById("btnUse");
+const goToBellow = document.getElementById('goToBellow');
+const scannerVideo = document.getElementById("scannerVideo");
+const idleScreen = document.getElementById("idleScreenId");
+const statusMsg = document.getElementById("statusMsg");
+const resultDisplay = document.getElementById("mobileResultDisplay");
+const resultSpan = document.getElementById("resultSpan");
+
+const objPanel = document.getElementById("objPanel");
+const objLoading = document.getElementById("objLoading");
+const objContent = document.getElementById("objContent");
+const objError = document.getElementById("objError");
+const objName = document.getElementById("objName");
+const objCode = document.getElementById("objCode");
+const objLocal = document.getElementById("objLocal");
+const objLocalInput = document.getElementById("objNameInput");
+const objState = document.getElementById("objState");
+const needsPhoto = document.getElementById('needsPhoto');
+const objObs = document.getElementById("objObs");
+const objImage = document.getElementById("objImage");
+const takePhoto = document.getElementById("takePhoto");
+
+let engine = null;
+let scannedCode = "";
+
+// Input de câmera/galeria criado sob demanda — o atributo capture abre a
+// câmera traseira direto no celular.
+const photoInput = document.createElement("input");
+photoInput.type = "file";
+photoInput.accept = "image/*";
+photoInput.capture = "environment";
+photoInput.style.display = "none";
+document.body.appendChild(photoInput);
+
+takePhoto?.addEventListener("click", () => photoInput.click());
+
+photoInput.addEventListener("change", () => {
+    const file = photoInput.files?.[0];
+    if (!file) return;
+
+    if (objImage.src.startsWith("blob:")) URL.revokeObjectURL(objImage.src);
+    objImage.src = URL.createObjectURL(file);
+
+    if (needsPhoto) needsPhoto.hidden = true;
+    setStatus("Foto registrada!");
+});
+
+// =============================================
+// MOTORES DE LEITURA
+// =============================================
+
+function updateBadge(active) {
+    scannerBadge.classList.toggle("active", active);
+    scannerBadge.innerHTML = `<span class="badge-dot"></span> ${active ? "Ativo" : "Inativo"}`;
+}
+
+function setStatus(message, isError = false) {
+    statusMsg.innerText = message;
+    statusMsg.style.color = isError ? "var(--red-text)" : "";
+}
+
+// Motor nativo (BarcodeDetector / ML Kit no Android, Vision no iOS 17+).
+function createNativeEngine() {
+    let stream = null;
+    let interval = null;
+    let detector = null;
+    let stopped = false;
+
+    return {
+        name: "native",
+        async start(video, onDetect) {
+            const supported = await window.BarcodeDetector.getSupportedFormats();
+            const formats = FORMATS.filter((f) => supported.includes(f));
+            detector = new window.BarcodeDetector(formats.length ? { formats } : undefined);
+
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: { ideal: "environment" },
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 },
+                },
+            });
+
+            video.srcObject = stream;
+            await video.play().catch(() => { });
+
+            stopped = false;
+            interval = setInterval(async () => {
+                if (stopped || video.readyState < video.HAVE_ENOUGH_DATA) return;
+
+                try {
+                    const codes = await detector.detect(video);
+                    if (codes.length > 0) onDetect(codes[0].rawValue);
+                } catch (err) {
+                    console.warn("Erro na detecção nativa:", err);
+                }
+            }, 300);
+        },
+        stop() {
+            stopped = true;
+            clearInterval(interval);
+            interval = null;
+
+            if (stream) {
+                stream.getTracks().forEach((track) => track.stop());
+                stream = null;
+            }
+
+            if (scannerVideo.srcObject) scannerVideo.srcObject = null;
+        },
+    };
+}
+
+// Motor ZXing (fallback para iOS/Safari/Firefox) — carregado só quando necessário.
+function ensureZXing() {
+    if (window.ZXing) return Promise.resolve();
+
+    return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = ZXING_URL;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("Falha ao carregar o ZXing."));
+        document.head.appendChild(script);
+    });
+}
+
+function createZXingEngine() {
+    let codeReader = null;
+    let controls = null;
+
+    return {
+        name: "zxing",
+        async start(video, onDetect) {
+            await ensureZXing();
+
+            const hints = new Map();
+            hints.set(window.ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+                window.ZXing.BarcodeFormat.EAN_13,
+                window.ZXing.BarcodeFormat.CODE_128,
+                window.ZXing.BarcodeFormat.QR_CODE,
+                window.ZXing.BarcodeFormat.UPC_A,
+            ]);
+            hints.set(window.ZXing.DecodeHintType.TRY_HARDER, true);
+
+            codeReader = new window.ZXing.BrowserMultiFormatReader(hints, 300);
+            controls = await codeReader.decodeFromConstraints(
+                {
+                    video: {
+                        facingMode: { ideal: "environment" },
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                    },
+                },
+                video,
+                (result, error) => {
+                    if (error && !(error instanceof window.ZXing.NotFoundException)) {
+                        console.warn("Erro na leitura ZXing:", error);
+                    }
+                    if (result) onDetect(result.getText());
+                },
+            );
+        },
+        stop() {
+            if (controls) {
+                try {
+                    controls.stop();
+                } catch (err) {
+                    console.warn("Erro ao parar o ZXing:", err);
+                }
+                controls = null;
+            }
+
+            codeReader?.reset();
+            codeReader = null;
+
+            if (scannerVideo.srcObject) {
+                scannerVideo.srcObject.getTracks().forEach((track) => track.stop());
+                scannerVideo.srcObject = null;
+            }
+        },
+    };
+}
+
+async function createEngine() {
+    if ("BarcodeDetector" in window) {
+        try {
+            const supported = await window.BarcodeDetector.getSupportedFormats();
+            if (FORMATS.some((f) => supported.includes(f))) return createNativeEngine();
+        } catch (err) {
+            console.warn("BarcodeDetector indisponível, usando ZXing:", err);
+        }
+    }
+
+    return createZXingEngine();
+}
+
+// =============================================
+// FLUXO DO SCANNER
+// =============================================
+
+function resetResult() {
+    scannedCode = "";
+    resultSpan.textContent = "Aguardando leitura...";
+    resultDisplay.classList.remove("has-result");
+    btnUse.style.display = "none";
+    objPanel.style.display = "none";
+    objError.style.display = "none";
+}
+
+function onDetected(code) {
+    if (!code) return;
+
+    scannedCode = code;
+    stopScanner();
+
+    resultSpan.textContent = scannedCode;
+    resultDisplay.classList.add("has-result");
+    btnUse.style.display = "inline-block";
+    setStatus("Código capturado!");
+}
+
+async function startScanner() {
+    if (btnStop.style.display === "flex") return;
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+        setStatus("Câmera indisponível: use HTTPS ou localhost.", true);
+        return;
+    }
+
+    resetResult();
+
+    idleScreen.style.display = "none";
+    scannerVideo.style.display = "block";
+
+    try {
+        engine = await createEngine();
+        console.info(`Scanner usando o motor: ${engine.name}`);
+        await engine.start(scannerVideo, onDetected);
+
+        btnStart.style.display = "none";
+        btnStop.style.display = "flex";
+        updateBadge(true);
+        setStatus("Aponte para o código...");
+        history.pushState({}, "", "#scanner-ativo");
+    } catch (err) {
+        console.error("Erro ao iniciar o scanner:", err);
+        setStatus(
+            err?.name === "NotAllowedError"
+                ? "Permissão de câmera negada."
+                : err?.message || "Erro ao acessar a câmera.",
+            true,
+        );
+        stopScanner();
+    }
+}
+
+function stopScanner() {
+    engine?.stop();
+    engine = null;
+
+    scannerVideo.style.display = "none";
+    btnStart.style.display = "flex";
+    btnStop.style.display = "none";
+    idleScreen.style.display = "flex";
+    updateBadge(false);
+    history.pushState({}, "", "#scanner-inativo");
+}
+
+function showObjInfo(d) {
+    objName.textContent = d.objName;
+    objCode.textContent = d.objCode;
+
+    // O HTML atual usa um input para o Local e não tem mais o campo de observações.
+    if (objLocal) objLocal.textContent = d.objLocal;
+    if (objLocalInput) objLocalInput.value = d.objLocal || "";
+    if (objState) objState.textContent = d.objState;
+    if (objObs) objObs.textContent = d.objObs || "-";
+
+    // "Inservível" exige prova fotográfica (com ou sem acento/caixa).
+    const estado = (d.objState || "")
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .trim();
+    if (needsPhoto) needsPhoto.hidden = estado !== "inservivel";
+
+    objImage.src = d.img_url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSx8k7scWzVok_KNTIgvWUIx-eNyftqwOrx9g&s";
+
+    objPanel.style.display = "block";
+    objLoading.style.display = "none";
+    objContent.style.display = "flex";
+    objError.style.display = "none";
+
+    if (window.matchMedia("(max-width: 768px)").matches) goToBellow.click();
+}
+
+btnStart.addEventListener("click", startScanner);
+btnStop.addEventListener("click", stopScanner);
+
+btnUse.addEventListener("click", async () => {
+    if (!scannedCode) return;
+
+    setStatus("Buscando no banco de dados...");
+    objPanel.style.display = "block";
+    objLoading.style.display = "flex";
+    objContent.style.display = "none";
+    objError.style.display = "none";
+
+    const { data, error } = await supabaseC
+        .from("ObjInfo")
+        .select("*")
+        .eq("objCode", scannedCode)
+        .single();
+
+    objLoading.style.display = "none";
+
+    if (error || !data) {
+        objError.style.display = "flex";
+        setStatus("Objeto não encontrado.", true);
+        return;
+    }
+
+    showObjInfo(data);
+    setStatus("Pronto para o próximo!");
+});
