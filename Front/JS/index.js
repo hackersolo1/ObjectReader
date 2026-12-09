@@ -353,12 +353,12 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const escola = escolaSelecionada?.value;
+        console.log(fileData);
 
         fileData.forEach(async (d) => {
-
-            const plaqueta = d['PLAQUETA'].trim();
-            const nome = d['DESCRIÇÃO PATRIMONIO'].trim();
-            const estado = d['ESTADO DE\nCONS'].trim();
+            const plaqueta = d['PLAQUETA'];
+            const nome = d['DESCRIÇÃO PATRIMONIO'];
+            const estado = d['ESTADO DE\nCONS'];
             const local = 'Não informado' ;
             const imagem = 'Sem imagem';
             const pendencia = true;
