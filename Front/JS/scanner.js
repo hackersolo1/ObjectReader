@@ -33,11 +33,24 @@ const objImage = document.getElementById("objImage");
 const takePhoto = document.getElementById("takePhoto");
 const sendObj = document.getElementById("sendObj");
 const sendLabel = document.getElementById("sendLabel");
+const sendIcon = document.getElementById("sendIcon");
+const loaderIcon = document.getElementById("loaderIcon");
+const sentIcon = document.getElementById("sentIcon");
 
 let engine = null;
 let scannedCode = "";
 let currentObj = null;
 let photoFile = null;
+let enviado = false;
+
+// Troca o trio de ícones do botão: idle (enviar), loading (spinner), sent (check).
+function setSendVisual(estado) {
+    if (sendIcon) sendIcon.style.display = estado === "idle" ? "inline-block" : "none";
+    if (loaderIcon) loaderIcon.style.display = estado === "loading" ? "inline-block" : "none";
+    if (sentIcon) sentIcon.style.display = estado === "sent" ? "inline-block" : "none";
+
+    sendObj?.classList.toggle("is-sent", estado === "sent");
+}
 
 function isInservivel(d) {
     const estado = (d?.objState || "")
@@ -70,7 +83,13 @@ function updateSendState() {
     const precisaFoto = precisaNovaFoto(currentObj);
     if (!sendObj) return;
 
-    sendObj.disabled = !currentObj || precisaFoto;
+    sendObj.disabled = !currentObj || precisaFoto || enviado;
+
+    if (enviado) {
+        sendObj.title = "Objeto já enviado";
+        return;
+    }
+
     sendObj.title = precisaFoto
         ? "Tire a foto para liberar o envio"
         : "Enviar objeto e marcar como concluído";
@@ -279,7 +298,12 @@ function resetResult() {
         objPendencia.textContent = "—";
         objPendencia.classList.remove("badge-pendente", "badge-nao-pendente");
     }
-    if (sendObj) updateSendState();
+
+    enviado = false;
+    if (sendObj) sendObj.style = "";
+    if (sendLabel) sendLabel.textContent = "Enviar";
+    setSendVisual("idle");
+    updateSendState();
     objImage.removeAttribute("src");
 }
 
@@ -357,7 +381,10 @@ function showObjInfo(d) {
 
     currentObj = d;
     photoFile = null;
+    enviado = false;
     photoInput.value = "";
+    if (sendObj) sendObj.style = "";
+    setSendVisual("idle");
 
     renderPendencia(d);
     if (needsPhoto) needsPhoto.hidden = !precisaNovaFoto(d);
@@ -409,11 +436,8 @@ sendObj?.addEventListener("click", async () => {
     const obj = currentObj;
     const local = (objLocalInput?.value || "").trim() || obj.objLocal || "Desconhecido";
 
-    sendObj.style = 'opacity: 0.5; cursor: not-allowed';
     sendObj.disabled = true;
-
-    document.getElementById('sendIcon').style.display = 'none';
-    document.getElementById('loaderIcon').style.display = 'inline-block';
+    setSendVisual("loading");
 
     setStatus("Enviando...");
 
@@ -458,23 +482,22 @@ sendObj?.addEventListener("click", async () => {
         currentObj = { ...obj, ...atualizacao };
         photoFile = null;
         photoInput.value = "";
+        enviado = true;
         renderPendencia(currentObj);
-        if (sendLabel) sendLabel.textContent = "Enviar alterações";
+        if (sendLabel) sendLabel.textContent = "Enviado";
         if (needsPhoto) needsPhoto.hidden = !precisaNovaFoto(currentObj);
+
+        setSendVisual("sent");
         updateSendState();
 
         setStatus("Objeto enviado! Pendência concluída.");
-
-        sendObj.style = 'opacity: 1; cursor: pointer';
-        sendObj.disabled = false;
-
-        document.getElementById('loaderIcon').style.display = 'none';
-        document.getElementById('sendIcon').style.display = 'inline-block';
 
         document.dispatchEvent(new CustomEvent("objinfo:updated"));
     } catch (err) {
         console.error("Erro ao enviar o objeto:", err);
         setStatus(err?.message || "Erro ao enviar o objeto.", true);
+        setSendVisual("idle");
+        if (sendLabel) sendLabel.textContent = currentObj?.pendencia ? "Enviar" : "Enviar alterações";
         updateSendState();
     }
 });

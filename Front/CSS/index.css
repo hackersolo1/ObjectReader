@@ -1508,6 +1508,27 @@ button {
     animation: spin 3s linear infinite;
 }
 
+.obj-result-send #sentIcon {
+    display: none;
+}
+
+/* Estado "Enviado": verde, check e sem reenvio */
+.obj-result-send.is-sent,
+.obj-result-send.is-sent:disabled,
+.obj-result-send.is-sent:disabled:hover {
+    background: var(--green);
+    color: var(--green-text);
+    opacity: 1;
+    cursor: default;
+    transform: none;
+    box-shadow: none;
+}
+
+.obj-result-send.is-sent [data-lucide],
+.obj-result-send.is-sent svg {
+    color: var(--green-text);
+}
+
 .obj-result-send:disabled,
 .obj-result-send:disabled:hover {
     opacity: 0.45;
