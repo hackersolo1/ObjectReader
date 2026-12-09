@@ -377,6 +377,8 @@ function showObjInfo(d) {
         return;
     };
 
+    setStatus('Pronto para o próximo!');
+
     objName.textContent = d.objName;
     objCode.textContent = d.objCode;
 
@@ -434,7 +436,6 @@ btnUse.addEventListener("click", async () => {
     }
 
     showObjInfo(data);
-    setStatus("Pronto para o próximo!");
 });
 
 sendObj?.addEventListener("click", async () => {
