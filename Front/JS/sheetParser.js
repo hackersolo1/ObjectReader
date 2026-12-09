@@ -9,7 +9,7 @@ export default function sheetParser(file) {
             try {
                 const data = new Uint8Array(event.target.result);
                 const workbook = XLSX.read(data, { type: 'array' });
-                const worksheet = workbook.Sheets[pageName];
+                const worksheet = workbook.Sheets['Page 1'];
 
                 resolve(XLSX.utils.sheet_to_json(worksheet, { range: 2 }));
             }
