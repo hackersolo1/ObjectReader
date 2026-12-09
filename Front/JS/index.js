@@ -352,8 +352,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         };
 
+        const escola = escolaSelecionada?.value;
+
         fileData.forEach(async (d) => {
-            const escola = escolaSelecionada?.value;
 
             const plaqueta = d['PLAQUETA'];
             const nome = d['DESCRIÇÃO PATRIMONIO'];
@@ -373,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const { error: error2 } = await supabaseC.from('ObjInfo').update({ pendencia: pendencia, objName: nome }).eq('objCode', plaqueta);
 
                 if (error2) {
-                    console.error('Erro ao atualizar os objetos da escola:', error.message, error.details, error.hint);
+                    console.error('Erro ao atualizar os objetos da escola:', error2.message, error2.details, error2.hint);
                     return;
                 };
             } else {
@@ -388,7 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 if (error3) {
-                    console.error('Erro ao inserir os objetos da escola:', error.message, error.details, error.hint);
+                    console.error('Erro ao inserir os objetos da escola:', error3.message, error3.details, error3.hint);
                     return;
                 };
             };
