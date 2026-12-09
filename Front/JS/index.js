@@ -274,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const userName = document.getElementById("userName");
     const userRole = document.getElementById("userRole");
 
-    const userEmail = null;
+    let userEmail = null;
 
     supabaseC.auth.onAuthStateChange((event, session) => {
         if (session && session.user) {
