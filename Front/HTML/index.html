@@ -156,7 +156,7 @@
                                     <p>Câmera inativa</p>
                                     <span>Clique em "Iniciar Scanner" para começar</span>
                                 </div>
-                                <video id="scannerVideo" autoplay playsinline style="display: none"></video>
+                                <video id="scannerVideo" autoplay playsinline muted style="display: none"></video>
                             </div>
 
                             <div class="result-display" id="mobileResultDisplay">
@@ -206,17 +206,21 @@
                                     <div class="obj-result-row">
                                         <span class="obj-result-label"><i data-lucide="tag"></i> Estado</span>
                                         <span class="obj-result-value" id="objState"></span>
-                                        <span id="needsPhoto" class="obj-result-hint" hidden>Obrigatório tirar foto</span>
+                                        <span id="needsPhoto" class="obj-result-hint" hidden>Obrigatório tirar
+                                            foto</span>
                                     </div>
                                     <div class="obj-result-row obj-result-row--photo">
                                         <img id="objImage" class="obj-result-photo" alt="Foto do objeto">
-                                        <button id="takePhoto" class="btn-secondary obj-result-photo-btn">Tirar foto</button>
+                                        <button id="takePhoto" class="btn-secondary obj-result-photo-btn">Tirar
+                                            foto</button>
                                     </div>
                                 </div>
                                 <div class="obj-result-actions">
                                     <button id="sendObj" class="btn-primary obj-result-send" type="button" disabled
                                         title="Selecione um objeto para enviar">
-                                        <i data-lucide="send"></i> Enviar
+                                        <i data-lucide="send" id="sendIcon"></i>
+                                        <i data-lucide="loader-circle" id="loaderIcon"></i>
+                                        Enviar
                                     </button>
                                 </div>
                             </div>

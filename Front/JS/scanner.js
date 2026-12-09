@@ -198,9 +198,18 @@ function createZXingEngine() {
                 },
                 video,
                 (result, error) => {
-                    if (error && !(error instanceof window.ZXing.NotFoundException)) {
-                        console.warn("Erro na leitura ZXing:", error);
-                    }
+                    if (error) {
+                        // NotFound/Checksum/Format acontecem a cada frame sem código:
+                        // são esperados e não devem poluir a tela.
+                        const nome = error?.constructor?.name || error?.name || "";
+                        const esperado = ["NotFoundException", "ChecksumException", "FormatException"].includes(nome);
+
+                        if (!esperado) {
+                            console.warn("Erro na leitura ZXing:", error);
+                            setStatus(`Erro na leitura: ${error?.message || error}`, true);
+                        }
+                    };
+
                     if (result) onDetect(result.getText());
                 },
             );
@@ -292,7 +301,7 @@ async function startScanner() {
         btnStart.style.display = "none";
         btnStop.style.display = "flex";
         updateBadge(true);
-        setStatus("Aponte para o código...");
+        setStatus(`Aponte para o código... (motor: ${engine.name})`);
         history.pushState({}, "", "#scanner-ativo");
     } catch (err) {
         console.error("Erro ao iniciar o scanner:", err);
@@ -322,17 +331,16 @@ function showObjInfo(d) {
     objName.textContent = d.objName;
     objCode.textContent = d.objCode;
 
-    // O HTML atual usa um input para o Local e não tem mais o campo de observações.
     if (objLocal) objLocal.textContent = d.objLocal;
     if (objLocalInput) objLocalInput.value = d.objLocal || "";
     if (objState) objState.textContent = d.objState;
     if (objObs) objObs.textContent = d.objObs || "-";
+    if (sendObj) sendObj.textContent = d.pendencia ? 'Enviar' : 'Enviar alterações'
 
     currentObj = d;
     photoFile = null;
     photoInput.value = "";
 
-    // "Inservível" exige prova fotográfica (com ou sem acento/caixa).
     if (needsPhoto) needsPhoto.hidden = !precisaNovaFoto(d);
     updateSendState();
 
@@ -382,7 +390,12 @@ sendObj?.addEventListener("click", async () => {
     const obj = currentObj;
     const local = (objLocalInput?.value || "").trim() || obj.objLocal || "Desconhecido";
 
+    sendObj.style = 'opacity: 0.5; cursor: not-allowed';
     sendObj.disabled = true;
+
+    document.getElementById('sendIcon').style.display = 'none';
+    document.getElementById('loaderIcon').style.display = 'inline-block';
+
     setStatus("Enviando...");
 
     let imgUrl = obj.img_url;
@@ -430,6 +443,13 @@ sendObj?.addEventListener("click", async () => {
         updateSendState();
 
         setStatus("Objeto enviado! Pendência concluída.");
+
+        sendObj.style = 'opacity: 1; cursor: pointer';
+        sendObj.disabled = false;
+
+        document.getElementById('loaderIcon').style.display = 'none';
+        document.getElementById('sendIcon').style.display = 'inline-block';
+
         document.dispatchEvent(new CustomEvent("objinfo:updated"));
     } catch (err) {
         console.error("Erro ao enviar o objeto:", err);
