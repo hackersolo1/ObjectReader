@@ -1503,6 +1503,11 @@ button {
     justify-content: center;
 }
 
+.obj-result-send #loaderIcon {
+    display: none;
+    animation: spin 3s linear infinite;
+}
+
 .obj-result-send:disabled,
 .obj-result-send:disabled:hover {
     opacity: 0.45;
@@ -1548,7 +1553,7 @@ button {
         font-size: 13px;
     }
 
-    .scanner-controls > button {
+    .scanner-controls>button {
         flex: 1 1 100%;
         justify-content: center;
     }
