@@ -353,7 +353,6 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const escola = escolaSelecionada?.value;
-        console.log(fileData);
 
         fileData.forEach(async (d) => {
             const plaqueta = d['PLAQUETA'];
@@ -403,13 +402,15 @@ document.addEventListener('DOMContentLoaded', () => {
         btnAddItemDefaultIcon.style.display = 'none';
         btnAddItemLoaderIcon.style.display = 'none';
 
-        if (escola) await loadDatabase(escola);
+        
 
-        setTimeout(() => {
+        setTimeout(async () => {
             btnAddItemText.textContent = 'Importar base'
 
             btnAddItemDefaultIcon.style.display = 'inline-block';
             btnAddItemLoaderIcon.style.display = 'none';
+
+            if (escola) await loadDatabase(escola);
         }, 2000);
     }
 
