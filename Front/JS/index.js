@@ -356,10 +356,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         fileData.forEach(async (d) => {
 
-            const plaqueta = d['PLAQUETA'];
-            const nome = d['DESCRIÇÃO PATRIMONIO'];
-            const estado = d['ESTADO DE\nCONS'];
-            const local = 'Não informado';
+            const plaqueta = d['PLAQUETA'].trim();
+            const nome = d['DESCRIÇÃO PATRIMONIO'].trim();
+            const estado = d['ESTADO DE\nCONS'].trim();
+            const local = 'Não informado' ;
             const imagem = 'Sem imagem';
             const pendencia = true;
 

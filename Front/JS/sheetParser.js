@@ -11,7 +11,7 @@ export default function sheetParser(file) {
                 const workbook = XLSX.read(data, { type: 'array' });
                 const worksheet = workbook.Sheets['Page 1'];
 
-                resolve(XLSX.utils.sheet_to_json(worksheet, { range: 2 }));
+                resolve(XLSX.utils.sheet_to_json(worksheet, { range: 1 }));
             }
             catch (error) {
                 reject(error);
