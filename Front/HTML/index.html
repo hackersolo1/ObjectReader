@@ -81,6 +81,14 @@
             <!-- MOBILE HEADER -->
             <header class="mobile-header">
                 <div class="mobile-logo">Object<br />Reader</div>
+
+                <div class="mobile-school" id="mobileSchool">
+                    <button class="mobile-school-btn" id="mobileSchoolBtn" type="button">
+                        <span id="mobileSchoolName" class="is-empty">Selecione uma escola...</span>
+                        <i data-lucide="chevron-down"></i>
+                    </button>
+                    <div class="mobile-school-list" id="mobileSchoolList"></div>
+                </div>
             </header>
 
             <!-- DESKTOP HEADER -->
@@ -209,6 +217,11 @@
                                         <span id="needsPhoto" class="obj-result-hint" hidden>Obrigatório tirar
                                             foto</span>
                                     </div>
+                                    <div class="obj-result-row">
+                                        <span class="obj-result-label"><i data-lucide="clipboard-check"></i>
+                                            Situação</span>
+                                        <span class="item-badge obj-result-pendencia" id="objPendencia">—</span>
+                                    </div>
                                     <div class="obj-result-row obj-result-row--photo">
                                         <img id="objImage" class="obj-result-photo" alt="Foto do objeto">
                                         <button id="takePhoto" class="btn-secondary obj-result-photo-btn">Tirar
@@ -220,7 +233,7 @@
                                         title="Selecione um objeto para enviar">
                                         <i data-lucide="send" id="sendIcon"></i>
                                         <i data-lucide="loader-circle" id="loaderIcon"></i>
-                                        Enviar
+                                        <span id="sendLabel">Enviar</span>
                                     </button>
                                 </div>
                             </div>

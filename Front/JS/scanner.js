@@ -27,10 +27,12 @@ const objLocal = document.getElementById("objLocal");
 const objLocalInput = document.getElementById("objNameInput");
 const objState = document.getElementById("objState");
 const needsPhoto = document.getElementById('needsPhoto');
+const objPendencia = document.getElementById("objPendencia");
 const objObs = document.getElementById("objObs");
 const objImage = document.getElementById("objImage");
 const takePhoto = document.getElementById("takePhoto");
 const sendObj = document.getElementById("sendObj");
+const sendLabel = document.getElementById("sendLabel");
 
 let engine = null;
 let scannedCode = "";
@@ -53,6 +55,15 @@ function precisaNovaFoto(d) {
 
     const temFoto = Boolean(photoFile) || Boolean(d.img_url && d.img_url !== "Sem imagem");
     return !temFoto;
+}
+
+function renderPendencia(d) {
+    if (!objPendencia) return;
+
+    const pendente = Boolean(d?.pendencia);
+    objPendencia.textContent = pendente ? "Pendente" : "Concluído";
+    objPendencia.classList.toggle("badge-pendente", pendente);
+    objPendencia.classList.toggle("badge-nao-pendente", !pendente);
 }
 
 function updateSendState() {
@@ -199,10 +210,6 @@ function createZXingEngine() {
                 video,
                 (result, error) => {
                     if (error) {
-                        // NotFound/Checksum/Format acontecem a cada frame sem código:
-                        // são esperados e não devem poluir a tela. O bundle minificado
-                        // renomeia as classes (constructor.name vira "N"), por isso a
-                        // checagem é por instanceof.
                         const esperado =
                             error instanceof window.ZXing.NotFoundException ||
                             error instanceof window.ZXing.ChecksumException ||
@@ -240,14 +247,14 @@ function createZXingEngine() {
 }
 
 async function createEngine() {
-    // if ("BarcodeDetector" in window) {
-    //     try {
-    //         const supported = await window.BarcodeDetector.getSupportedFormats();
-    //         if (FORMATS.some((f) => supported.includes(f))) return createNativeEngine();
-    //     } catch (err) {
-    //         console.warn("BarcodeDetector indisponível, usando ZXing:", err);
-    //     }
-    // }
+    if ("BarcodeDetector" in window) {
+        try {
+            const supported = await window.BarcodeDetector.getSupportedFormats();
+            if (FORMATS.some((f) => supported.includes(f))) return createNativeEngine();
+        } catch (err) {
+            console.warn("BarcodeDetector indisponível, usando ZXing:", err);
+        }
+    }
 
     return createZXingEngine();
 }
@@ -268,6 +275,10 @@ function resetResult() {
     objPanel.style.display = "none";
     objError.style.display = "none";
     if (needsPhoto) needsPhoto.hidden = true;
+    if (objPendencia) {
+        objPendencia.textContent = "—";
+        objPendencia.classList.remove("badge-pendente", "badge-nao-pendente");
+    }
     if (sendObj) updateSendState();
     objImage.removeAttribute("src");
 }
@@ -342,12 +353,13 @@ function showObjInfo(d) {
     if (objLocalInput) objLocalInput.value = d.objLocal || "";
     if (objState) objState.textContent = d.objState;
     if (objObs) objObs.textContent = d.objObs || "-";
-    if (sendObj) sendObj.textContent = d.pendencia ? 'Enviar' : 'Enviar alterações'
+    if (sendLabel) sendLabel.textContent = d.pendencia ? "Enviar" : "Enviar alterações";
 
     currentObj = d;
     photoFile = null;
     photoInput.value = "";
 
+    renderPendencia(d);
     if (needsPhoto) needsPhoto.hidden = !precisaNovaFoto(d);
     updateSendState();
 
@@ -446,6 +458,8 @@ sendObj?.addEventListener("click", async () => {
         currentObj = { ...obj, ...atualizacao };
         photoFile = null;
         photoInput.value = "";
+        renderPendencia(currentObj);
+        if (sendLabel) sendLabel.textContent = "Enviar alterações";
         if (needsPhoto) needsPhoto.hidden = !precisaNovaFoto(currentObj);
         updateSendState();
 

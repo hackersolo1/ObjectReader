@@ -9,101 +9,123 @@ document.addEventListener('DOMContentLoaded', () => {
     const selectedContent = document.getElementById('selectedContent');
     const optionsList = document.getElementById('optionsList');
 
+    const mobileSchool = document.getElementById('mobileSchool');
+    const mobileSchoolBtn = document.getElementById('mobileSchoolBtn');
+    const mobileSchoolList = document.getElementById('mobileSchoolList');
+    const mobileSchoolName = document.getElementById('mobileSchoolName');
+
+    function fecharDropdowns() {
+        optionsList.classList.remove('open');
+        selectBtn.classList.remove('open');
+        mobileSchool?.classList.remove('open');
+    }
+
     selectBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         optionsList.classList.toggle('open');
+        selectBtn.classList.toggle('open');
+    });
+
+    mobileSchoolBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        mobileSchool.classList.toggle('open');
     });
 
     document.addEventListener('click', (e) => {
-        const clickedElement = e.id;
+        if (!selectBtn.contains(e.target)) {
+            optionsList.classList.remove('open');
+            selectBtn.classList.remove('open');
+        }
 
-        if (clickedElement !== 'selectBtn') optionsList.classList.remove('open');
+        if (mobileSchool && !mobileSchool.contains(e.target)) {
+            mobileSchool.classList.remove('open');
+        }
     });
+
+    function aplicarEscolaSelecionada(escola) {
+        escolaSelecionada.value = escola.nome;
+
+        selectedContent.innerHTML = `
+            <img src="${escola.emblema}" alt="${escola.nome}"/>
+            <span>${escola.nome}</span>
+        `;
+
+        if (mobileSchoolName) {
+            mobileSchoolName.textContent = escola.nome;
+            mobileSchoolName.title = escola.nome;
+            mobileSchoolName.classList.remove('is-empty');
+        }
+
+        [optionsList, mobileSchoolList].forEach((lista) => {
+            lista?.querySelectorAll('.option').forEach((option) => {
+                option.classList.toggle('selected', option.dataset.value === escola.nome);
+            });
+        });
+    }
+
+    function criarOpcaoEscola(escola) {
+        const option = document.createElement('div');
+        option.classList.add('option');
+        option.dataset.value = escola.nome;
+
+        option.innerHTML = `
+            <img src="${escola.emblema}" alt="${escola.nome}"/>
+            <span>${escola.nome}</span>
+        `;
+
+        option.addEventListener('click', async () => {
+            aplicarEscolaSelecionada(escola);
+            localStorage.setItem('escola', JSON.stringify(escola));
+            fecharDropdowns();
+            await loadDatabase(escola.nome);
+        });
+
+        return option;
+    }
 
     async function loadSchools(escolas) {
         optionsList.innerHTML = '';
+        if (mobileSchoolList) mobileSchoolList.innerHTML = '';
 
         const nomes = Array.isArray(escolas) ? escolas : [escolas];
 
         if (nomes.length === 0 || nomes.some((nome) => !nome)) {
             console.warn('Nenhuma escola vinculada ao usuário.');
             return;
-        };
+        }
 
-        nomes.forEach(async (nome) => {
-            const { data, error } = await supabaseC.from("escolas").select("*").eq('nome', nome);
+        const { data, error } = await supabaseC.from("escolas").select("*").in('nome', nomes);
 
-            if (error) {
-                console.error('Erro ao carregar as informações das escolas:', error.message, error.details, error.hint);
-                selectedContent.innerHTML = '<span>Erro ao carregar escolas</span>';
-                return;
-            };
+        if (error) {
+            console.error('Erro ao carregar as informações das escolas:', error.message, error.details, error.hint);
+            selectedContent.innerHTML = '<span>Erro ao carregar escolas</span>';
+            if (mobileSchoolName) mobileSchoolName.textContent = 'Erro ao carregar escolas';
+            return;
+        }
 
-            if (data) {
-                const loadLocalShcool = localStorage.getItem('escola') ? JSON.parse(localStorage.getItem('escola')) : null;
+        const escolasCarregadas = (data ?? []).map((d) => {
+            const { data: emblemaData } = supabaseC.storage
+                .from("codeReaderImgFiles")
+                .getPublicUrl(`${d.emblema}`);
 
-                if (loadLocalShcool) {
-                    const option = document.createElement('div');
-                    const loadedSchoolInfo = loadLocalShcool;
-
-                    option.classList.add('option');
-                    option.dataset.value = loadedSchoolInfo.nome;
-
-                    option.innerHTML = `
-                        <img src="${loadedSchoolInfo.emblema}" alt="${loadedSchoolInfo.nome}"/>
-                        <span>${loadedSchoolInfo.nome}</span>
-                    `;
-
-                    selectedContent.innerHTML = option.innerHTML;
-
-                    option.addEventListener('click', async () => {
-                        selectedContent.innerHTML = option.innerHTML;
-
-                        const localSchool = {
-                            nome: loadedSchoolInfo.nome,
-                            emblema: loadedSchoolInfo.emblema
-                        };
-
-                        localStorage.setItem('escola', JSON.stringify(localSchool));
-                        await loadDatabase(loadedSchoolInfo.nome)
-                    });
-
-                    await loadDatabase(loadedSchoolInfo.nome)
-                };
-
-                data.forEach((d) => {
-                    const option = document.createElement('div');
-                    const { data: emblemaData } = supabaseC.storage
-                        .from("codeReaderImgFiles")
-                        .getPublicUrl(`${d.emblema}`);
-                    const emblemaUrl = emblemaData.publicUrl;
-
-                    option.classList.add('option');
-                    option.dataset.value = d.nome;
-
-                    option.innerHTML = `
-                        <img src="${emblemaUrl}" alt="${d.nome}"/>
-                        <span>${d.nome}</span>
-                    `;
-
-                    optionsList.appendChild(option);
-
-                    option.addEventListener('click', async () => {
-                        selectedContent.innerHTML = option.innerHTML;
-
-                        const localSchool = {
-                            nome: d.nome,
-                            emblema: emblemaUrl
-                        };
-
-                        localStorage.setItem('escola', JSON.stringify(localSchool));
-
-                        loadDatabase(d.nome);
-                    });
-                });
-            };
+            return { nome: d.nome, emblema: emblemaData.publicUrl };
         });
-    };
+
+        escolasCarregadas.forEach((escola) => {
+            optionsList.appendChild(criarOpcaoEscola(escola));
+            mobileSchoolList?.appendChild(criarOpcaoEscola(escola));
+        });
+
+        const salva = localStorage.getItem('escola') ? JSON.parse(localStorage.getItem('escola')) : null;
+        const escolaSalva = salva
+            ? escolasCarregadas.find((escola) => escola.nome === salva.nome)
+            : null;
+
+        if (escolaSalva) {
+            aplicarEscolaSelecionada(escolaSalva);
+            await loadDatabase(escolaSalva.nome);
+        }
+    }
 
     async function verifyLogin() {
         const { data: { session } } = await supabaseC.auth.getSession();
