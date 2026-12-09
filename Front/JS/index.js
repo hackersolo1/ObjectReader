@@ -1,3 +1,5 @@
+import sheetParser from "./sheetParser.js";
+
 document.addEventListener('DOMContentLoaded', () => {
     const supabaseC = window.supabase.createClient(
         "https://ymsyjydtpfvckmfrluvj.supabase.co",
@@ -272,8 +274,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const userName = document.getElementById("userName");
     const userRole = document.getElementById("userRole");
 
-    let userEmail = null;
-
     supabaseC.auth.onAuthStateChange((event, session) => {
         if (session && session.user) {
             const user = session.user;
@@ -313,6 +313,76 @@ document.addEventListener('DOMContentLoaded', () => {
             userName.textContent = 'Olá, visitante!';
         }
     });
+
+    const btnAddItem = document.getElementById('btnAddItem');
+    const fileInput = document.createElement('input');
+
+    fileInput.type = "file";
+    fileInput.accept = ".xlsx, .xls, .csv";
+    fileInput.style.display = "none";
+    document.body.appendChild(fileInput);
+
+    btnAddItem.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', async () => {
+        const file = fileInput.files?.[0];
+
+        if (!file) return;
+
+        fileData = await sheetParser(file);
+        await sendToDatabase(fileData);
+    });
+
+    async function sendToDatabase(fileData) {
+        if (!Array.isArray(fileData)) {
+            console.error('sendToDatabase esperava um Array, mas recebeu:', data);
+            return;
+        };
+
+        fileData.forEach(async (d) => {
+            const escola = escolaSelecionada?.value;
+
+            const plaqueta = d['PLAQUETA'];
+            const nome = d['DESCRIÇÃO PATRIMONIO'];
+            const estado = d['ESTADO DE\nCONS'];
+            const local = 'Não informado';
+            const imagem = 'Sem imagem';
+            const pendencia = true;
+
+            const { data, error } = await supabaseC.from('ObjInfo').select('*').eq('objCode', plaqueta);
+
+            if (error) {
+                console.error('Erro ao carregar os objetos da escola:', error.message, error.details, error.hint);
+                return;
+            };
+
+            if (data && data.length > 0) {
+                const { error: error2 } = await supabaseC.from('ObjInfo').update({ pendencia: pendencia, objName: nome }).eq('objCode', plaqueta);
+
+                if (error2) {
+                    console.error('Erro ao atualizar os objetos da escola:', error.message, error.details, error.hint);
+                    return;
+                };
+            } else {
+                const { error: error3 } = await supabaseC.from('ObjInfo').insert({
+                    objCode: plaqueta,
+                    objName: nome,
+                    objState: estado,
+                    objLocal: local,
+                    objSchool: escola,
+                    img_url: imagem,
+                    pendencia: pendencia
+                });
+
+                if (error3) {
+                    console.error('Erro ao inserir os objetos da escola:', error.message, error.details, error.hint);
+                    return;
+                };
+            };
+        });
+
+        if (escola) await loadDatabase(escola);
+    }
 
     verifyLogin();
     lucide.createIcons();
