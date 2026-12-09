@@ -200,9 +200,13 @@ function createZXingEngine() {
                 (result, error) => {
                     if (error) {
                         // NotFound/Checksum/Format acontecem a cada frame sem código:
-                        // são esperados e não devem poluir a tela.
-                        const nome = error?.constructor?.name || error?.name || "";
-                        const esperado = ["NotFoundException", "ChecksumException", "FormatException"].includes(nome);
+                        // são esperados e não devem poluir a tela. O bundle minificado
+                        // renomeia as classes (constructor.name vira "N"), por isso a
+                        // checagem é por instanceof.
+                        const esperado =
+                            error instanceof window.ZXing.NotFoundException ||
+                            error instanceof window.ZXing.ChecksumException ||
+                            error instanceof window.ZXing.FormatException;
 
                         if (!esperado) {
                             console.warn("Erro na leitura ZXing:", error);
@@ -301,7 +305,10 @@ async function startScanner() {
         btnStart.style.display = "none";
         btnStop.style.display = "flex";
         updateBadge(true);
-        setStatus(`Aponte para o código... (motor: ${engine.name})`);
+        const dimensao = scannerVideo.videoWidth
+            ? `${scannerVideo.videoWidth}×${scannerVideo.videoHeight}`
+            : "vídeo sem frames";
+        setStatus(`Aponte para o código... (${engine.name}, ${dimensao})`);
         history.pushState({}, "", "#scanner-ativo");
     } catch (err) {
         console.error("Erro ao iniciar o scanner:", err);
