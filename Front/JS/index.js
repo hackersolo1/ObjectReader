@@ -357,7 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fileData.forEach(async (d) => {
             const plaqueta = d['PLAQUETA'];
             const nome = d['DESCRIÇÃO PATRIMONIO'];
-            const estado = d['ESTADO DE\nCONS'];
+            const estado = d['ESTADO DE \nCONS'];
             const local = 'Não informado' ;
             const imagem = 'Sem imagem';
             const pendencia = true;
@@ -395,14 +395,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         btnAddItem.style = 'opacity: 1; cursor: curor';
-        btnAddItem.disabled = true;
+        btnAddItem.disabled = false;
 
         btnAddItemText.textContent = 'Enviado!'
 
         btnAddItemDefaultIcon.style.display = 'none';
         btnAddItemLoaderIcon.style.display = 'none';
-
-        
 
         setTimeout(async () => {
             btnAddItemText.textContent = 'Importar base'

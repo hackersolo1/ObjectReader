@@ -37,6 +37,8 @@ const sendIcon = document.getElementById("sendIcon");
 const loaderIcon = document.getElementById("loaderIcon");
 const sentIcon = document.getElementById("sentIcon");
 
+const escolaSelecionada = document.getElementById('escolaSelecionada');
+
 let engine = null;
 let scannedCode = "";
 let currentObj = null;
@@ -370,6 +372,11 @@ function stopScanner() {
 }
 
 function showObjInfo(d) {
+    if (d.objSchool !== escolaSelecionada?.value) {
+        setStatus(`Esse objeto é do ${d.objSchool}, mas você está no ${escolaSelecionada?.value}. Troque a escola no seletor`, true);
+        return;
+    };
+
     objName.textContent = d.objName;
     objCode.textContent = d.objCode;
 
