@@ -317,6 +317,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const btnAddItem = document.getElementById('btnAddItem');
+    const btnAddItemDefaultIcon = document.getElementById('btnAddItemDefaultIcon');
+    const btnAddItemLoaderIcon = document.getElementById('btnAddItemLoaderIcon');
+    const btnAddItemText = document.getElementById('btnAddItemText');
     const fileInput = document.createElement('input');
 
     fileInput.type = "file";
@@ -331,7 +334,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!file) return;
 
-        fileData = await sheetParser(file);
+        btnAddItem.style = 'opacity: 0.5; cursor: not-allowed';
+        btnAddItem.disabled = true;
+
+        btnAddItemText.textContent = 'Enviando...'
+
+        btnAddItemDefaultIcon.style.display = 'none';
+        btnAddItemLoaderIcon.style.display = 'inline-block';
+
+        const fileData = await sheetParser(file);
         await sendToDatabase(fileData);
     });
 
@@ -383,7 +394,22 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         });
 
+        btnAddItem.style = 'opacity: 1; cursor: curor';
+        btnAddItem.disabled = true;
+
+        btnAddItemText.textContent = 'Enviado!'
+
+        btnAddItemDefaultIcon.style.display = 'none';
+        btnAddItemLoaderIcon.style.display = 'none';
+
         if (escola) await loadDatabase(escola);
+
+        setTimeout(() => {
+            btnAddItemText.textContent = 'Importar base'
+
+            btnAddItemDefaultIcon.style.display = 'inline-block';
+            btnAddItemLoaderIcon.style.display = 'none';
+        }, 2000);
     }
 
     verifyLogin();

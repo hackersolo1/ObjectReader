@@ -509,6 +509,11 @@ body {
     font-size: 22px;
 }
 
+#btnAddItem #btnAddItemLoaderIcon {
+    display: none;
+    animation: spin 3s linear infinite;
+}
+
 /* =============================================
    HERO BANNER
    ============================================= */
