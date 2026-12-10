@@ -54,15 +54,30 @@ function setSendVisual(estado) {
     sendObj?.classList.toggle("is-sent", estado === "sent");
 };
 
-function isInservivel(d) {
-    const estado = (d?.objState || "")
+function normalizarEstado(valor) {
+    return (valor || "")
         .normalize("NFD")
         .replace(/[̀-ͯ]/g, "")
         .toLowerCase()
         .trim();
+}
 
-    return estado === "inservivel";
+function isInservivel(d) {
+    return normalizarEstado(d?.objState) === "inservivel";
 };
+
+function aplicarEstadoVisual() {
+    if (!objStateInput) return;
+
+    objStateInput.classList.remove("is-bom", "is-regular", "is-inservivel", "is-vazio");
+
+    const tipo = normalizarEstado(objStateInput.value);
+
+    if (tipo === "bom") objStateInput.classList.add("is-bom");
+    else if (tipo === "regular") objStateInput.classList.add("is-regular");
+    else if (tipo === "inservivel") objStateInput.classList.add("is-inservivel");
+    else objStateInput.classList.add("is-vazio");
+}
 
 function precisaNovaFoto(d) {
     if (!isInservivel(d)) return false;
@@ -80,10 +95,14 @@ function renderPendencia(d) {
     objPendencia.classList.toggle("badge-nao-pendente", !pendente);
 };
 
-objStateInput.addEventListener('change', () => {
-    const estadoSelecionado = objStateInput.value || '';
+objStateInput?.addEventListener("change", () => {
+    if (!currentObj) return;
 
-    if (estadoSelecionado == 'Inservível') updateSendState(); 
+    // A seleção vale para a regra da foto e para o envio, não só para o visual.
+    currentObj.objState = objStateInput.value || currentObj.objState;
+    aplicarEstadoVisual();
+    if (needsPhoto) needsPhoto.hidden = !precisaNovaFoto(currentObj);
+    updateSendState();
 });
 
 function updateSendState() {
@@ -307,6 +326,10 @@ function resetResult() {
     enviado = false;
     if (sendObj) sendObj.style = "";
     if (sendLabel) sendLabel.textContent = "Enviar";
+    if (objStateInput) {
+        objStateInput.value = "";
+        aplicarEstadoVisual();
+    }
     setSendVisual("idle");
     updateSendState();
     objImage.removeAttribute("src");
@@ -387,7 +410,10 @@ function showObjInfo(d) {
 
     if (objLocal) objLocal.textContent = d.objLocal;
     if (objLocalInput) objLocalInput.value = d.objLocal || "";
-    if (objStateInput) objStateInput.value = d.objState || '';
+    if (objStateInput) {
+        objStateInput.value = d.objState || "";
+        aplicarEstadoVisual();
+    }
     if (objObs) objObs.textContent = d.objObs || "-";
     if (sendLabel) sendLabel.textContent = d.pendencia ? "Enviar" : "Enviar alterações";
 
@@ -481,7 +507,8 @@ sendObj?.addEventListener("click", async () => {
             imgUrl = publicUrl.publicUrl;
         };
 
-        const atualizacao = { objLocal: local, pendencia: false };
+        const estado = (objStateInput?.value || "").trim() || obj.objState || "Desconhecido";
+        const atualizacao = { objLocal: local, objState: estado, pendencia: false };
         if (photoFile) {
             atualizacao.img_url = imgUrl;
             atualizacao.img_name = imgName;
