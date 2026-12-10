@@ -25,7 +25,7 @@ const objName = document.getElementById("objName");
 const objCode = document.getElementById("objCode");
 const objLocal = document.getElementById("objLocal");
 const objLocalInput = document.getElementById("objNameInput");
-const objState = document.getElementById("objState");
+const objStateInput = document.getElementById('objStateInput');
 const needsPhoto = document.getElementById('needsPhoto');
 const objPendencia = document.getElementById("objPendencia");
 const objObs = document.getElementById("objObs");
@@ -52,7 +52,7 @@ function setSendVisual(estado) {
     if (sentIcon) sentIcon.style.display = estado === "sent" ? "inline-block" : "none";
 
     sendObj?.classList.toggle("is-sent", estado === "sent");
-}
+};
 
 function isInservivel(d) {
     const estado = (d?.objState || "")
@@ -62,15 +62,14 @@ function isInservivel(d) {
         .trim();
 
     return estado === "inservivel";
-}
+};
 
-// Inservível só libera o envio depois de ter foto (nova ou já salva no banco).
 function precisaNovaFoto(d) {
     if (!isInservivel(d)) return false;
 
     const temFoto = Boolean(photoFile) || Boolean(d.img_url && d.img_url !== "Sem imagem");
     return !temFoto;
-}
+};
 
 function renderPendencia(d) {
     if (!objPendencia) return;
@@ -79,7 +78,13 @@ function renderPendencia(d) {
     objPendencia.textContent = pendente ? "Pendente" : "Concluído";
     objPendencia.classList.toggle("badge-pendente", pendente);
     objPendencia.classList.toggle("badge-nao-pendente", !pendente);
-}
+};
+
+objStateInput.addEventListener('change', () => {
+    const estadoSelecionado = objStateInput.value || '';
+
+    if (estadoSelecionado == 'Inservível') updateSendState(); 
+});
 
 function updateSendState() {
     const precisaFoto = precisaNovaFoto(currentObj);
@@ -95,10 +100,8 @@ function updateSendState() {
     sendObj.title = precisaFoto
         ? "Tire a foto para liberar o envio"
         : "Enviar objeto e marcar como concluído";
-}
+};
 
-// Input de câmera/galeria criado sob demanda — o atributo capture abre a
-// câmera traseira direto no celular.
 const photoInput = document.createElement("input");
 photoInput.type = "file";
 photoInput.accept = "image/*";
@@ -129,12 +132,12 @@ photoInput.addEventListener("change", () => {
 function updateBadge(active) {
     scannerBadge.classList.toggle("active", active);
     scannerBadge.innerHTML = `<span class="badge-dot"></span> ${active ? "Ativo" : "Inativo"}`;
-}
+};
 
 function setStatus(message, isError = false) {
     statusMsg.innerText = message;
     statusMsg.style.color = isError ? "var(--red-text)" : "";
-}
+};
 
 // Motor nativo (BarcodeDetector / ML Kit no Android, Vision no iOS 17+).
 function createNativeEngine() {
@@ -186,7 +189,7 @@ function createNativeEngine() {
             if (scannerVideo.srcObject) scannerVideo.srcObject = null;
         },
     };
-}
+};
 
 // Motor ZXing (fallback para iOS/Safari/Firefox) — carregado só quando necessário.
 function ensureZXing() {
@@ -199,7 +202,7 @@ function ensureZXing() {
         script.onerror = () => reject(new Error("Falha ao carregar o ZXing."));
         document.head.appendChild(script);
     });
-}
+};
 
 function createZXingEngine() {
     let codeReader = null;
@@ -239,7 +242,7 @@ function createZXingEngine() {
                         if (!esperado) {
                             console.warn("Erro na leitura ZXing:", error);
                             setStatus(`Erro na leitura: ${error?.message || error}`, true);
-                        }
+                        };
                     };
 
                     if (result) onDetect(result.getText());
@@ -254,7 +257,7 @@ function createZXingEngine() {
                     console.warn("Erro ao parar o ZXing:", err);
                 }
                 controls = null;
-            }
+            };
 
             codeReader?.reset();
             codeReader = null;
@@ -262,10 +265,10 @@ function createZXingEngine() {
             if (scannerVideo.srcObject) {
                 scannerVideo.srcObject.getTracks().forEach((track) => track.stop());
                 scannerVideo.srcObject = null;
-            }
+            };
         },
     };
-}
+};
 
 async function createEngine() {
     if ("BarcodeDetector" in window) {
@@ -274,8 +277,8 @@ async function createEngine() {
             if (FORMATS.some((f) => supported.includes(f))) return createNativeEngine();
         } catch (err) {
             console.warn("BarcodeDetector indisponível, usando ZXing:", err);
-        }
-    }
+        };
+    };
 
     return createZXingEngine();
 }
@@ -319,7 +322,7 @@ function onDetected(code) {
     resultDisplay.classList.add("has-result");
     btnUse.style.display = "inline-block";
     setStatus("Código capturado!");
-}
+};
 
 async function startScanner() {
     if (btnStop.style.display === "flex") return;
@@ -327,7 +330,7 @@ async function startScanner() {
     if (!navigator.mediaDevices?.getUserMedia) {
         setStatus("Câmera indisponível: use HTTPS ou localhost.", true);
         return;
-    }
+    };
 
     resetResult();
 
@@ -356,8 +359,8 @@ async function startScanner() {
             true,
         );
         stopScanner();
-    }
-}
+    };
+};
 
 function stopScanner() {
     engine?.stop();
@@ -369,7 +372,7 @@ function stopScanner() {
     idleScreen.style.display = "flex";
     updateBadge(false);
     history.pushState({}, "", "#scanner-inativo");
-}
+};
 
 function showObjInfo(d) {
     if (d.objSchool !== escolaSelecionada?.value) {
@@ -384,7 +387,7 @@ function showObjInfo(d) {
 
     if (objLocal) objLocal.textContent = d.objLocal;
     if (objLocalInput) objLocalInput.value = d.objLocal || "";
-    if (objState) objState.textContent = d.objState;
+    if (objStateInput) objStateInput.value = d.objState || '';
     if (objObs) objObs.textContent = d.objObs || "-";
     if (sendLabel) sendLabel.textContent = d.pendencia ? "Enviar" : "Enviar alterações";
 
@@ -392,11 +395,15 @@ function showObjInfo(d) {
     photoFile = null;
     enviado = false;
     photoInput.value = "";
+
     if (sendObj) sendObj.style = "";
+
     setSendVisual("idle");
 
     renderPendencia(d);
+
     if (needsPhoto) needsPhoto.hidden = !precisaNovaFoto(d);
+
     updateSendState();
 
     objImage.src = d.img_url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSx8k7scWzVok_KNTIgvWUIx-eNyftqwOrx9g&s";
@@ -407,7 +414,7 @@ function showObjInfo(d) {
     objError.style.display = "none";
 
     if (window.matchMedia("(max-width: 768px)").matches) goToBellow.click();
-}
+};
 
 btnStart.addEventListener("click", startScanner);
 btnStop.addEventListener("click", stopScanner);
@@ -433,7 +440,7 @@ btnUse.addEventListener("click", async () => {
         objError.style.display = "flex";
         setStatus("Objeto não encontrado.", true);
         return;
-    }
+    };
 
     showObjInfo(data);
 });
@@ -472,13 +479,13 @@ sendObj?.addEventListener("click", async () => {
                 .getPublicUrl(`private/${imgName}`);
 
             imgUrl = publicUrl.publicUrl;
-        }
+        };
 
         const atualizacao = { objLocal: local, pendencia: false };
         if (photoFile) {
             atualizacao.img_url = imgUrl;
             atualizacao.img_name = imgName;
-        }
+        };
 
         const { error: updateError } = await supabaseC
             .from("ObjInfo")
@@ -507,5 +514,5 @@ sendObj?.addEventListener("click", async () => {
         setSendVisual("idle");
         if (sendLabel) sendLabel.textContent = currentObj?.pendencia ? "Enviar" : "Enviar alterações";
         updateSendState();
-    }
+    };
 });

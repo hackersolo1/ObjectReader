@@ -53,9 +53,6 @@
     </div>
 
     <script>
-        // Ponto de entrada único: manda para o dashboard (que já redireciona
-        // para login.html caso não exista sessão), preservando query/hash
-        // caso o Supabase esteja devolvendo o fluxo OAuth aqui.
         const destination = new URL('HTML/index.html', window.location.href);
         destination.search = window.location.search;
         destination.hash = window.location.hash;

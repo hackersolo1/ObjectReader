@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
         optionsList.classList.remove('open');
         selectBtn.classList.remove('open');
         mobileSchool?.classList.remove('open');
-    }
+    };
 
     selectBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -37,11 +37,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!selectBtn.contains(e.target)) {
             optionsList.classList.remove('open');
             selectBtn.classList.remove('open');
-        }
+        };
 
         if (mobileSchool && !mobileSchool.contains(e.target)) {
             mobileSchool.classList.remove('open');
-        }
+        };
     });
 
     function aplicarEscolaSelecionada(escola) {
@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 option.classList.toggle('selected', option.dataset.value === escola.nome);
             });
         });
-    }
+    };
 
     function criarOpcaoEscola(escola) {
         const option = document.createElement('div');
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         return option;
-    }
+    };
 
     async function loadSchools(escolas) {
         optionsList.innerHTML = '';
@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (nomes.length === 0 || nomes.some((nome) => !nome)) {
             console.warn('Nenhuma escola vinculada ao usuário.');
             return;
-        }
+        };
 
         const { data, error } = await supabaseC.from("escolas").select("*").in('nome', nomes);
 
@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
             selectedContent.innerHTML = '<span>Erro ao carregar escolas</span>';
             if (mobileSchoolName) mobileSchoolName.textContent = 'Erro ao carregar escolas';
             return;
-        }
+        };
 
         const escolasCarregadas = (data ?? []).map((d) => {
             const { data: emblemaData } = supabaseC.storage
@@ -126,8 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (escolaSalva) {
             aplicarEscolaSelecionada(escolaSalva);
             await loadDatabase(escolaSalva.nome);
-        }
-    }
+        };
+    };
 
     async function verifyLogin() {
         const { data: { session } } = await supabaseC.auth.getSession();
@@ -172,7 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
 
         dataList.appendChild(div);
-    }
+    };
 
     async function loadDatabase(schoolName) {
         [statSub, statSubPendentes, subConcluido].forEach((e) => {
@@ -246,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (headerTitle) headerTitle.innerText = name.toLowerCase();
         history.pushState({}, "", `#${name}`);
-    }
+    };
 
     document.querySelectorAll("aside [data-page]").forEach((item) => {
         item.addEventListener("click", () => showPage(item.dataset.page));
@@ -258,7 +258,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById("goToScanner")?.addEventListener("click", () => showPage("scanner"));
 
-    // O scanner envia a pendência no Supabase; recarrega a tabela/lista da escola atual.
     document.addEventListener("objinfo:updated", () => {
         const escola = escolaSelecionada?.value;
         if (escola) loadDatabase(escola);
@@ -313,7 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById("AvatarIconBottom").style.display = "block";
 
             userName.textContent = 'Olá, visitante!';
-        }
+        };
     });
 
     const btnAddItem = document.getElementById('btnAddItem');
@@ -410,8 +409,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (escola) await loadDatabase(escola);
         }, 2000);
-    }
+    };
 
     verifyLogin();
     lucide.createIcons();
-})
+});
