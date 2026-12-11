@@ -210,7 +210,26 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td>${d.objCode}</td>
                     <td>${d.objLocal}</td>
                     <td><span class="item-badge ${d.pendencia ? 'badge-pendente' : 'badge-nao-pendente'}">${d.pendencia ? 'Pendente' : 'Concluído'}</span></td>
+                    <td>
+                        <div class="table-actions" style="${d.pendencia ? 'display: none' : 'display: inline-block'}">
+                            <button class="btn-table redoBtn" title="Refazer vistoria" id="redoBtn" data-code="${d.objCode}">
+                                <i data-lucide="rotate-ccw"></i> Refazer
+                            </button>
+                        </div>
+                    </td>
                 `;
+
+                const redoBtn = tr.querySelector('.redoBtn');
+
+                redoBtn.addEventListener('click', () => {
+                    const objCode = redoBtn.dataset.code;
+
+                    if (!objCode) return;
+
+                    btnConfirmRedo.dataset.code = objCode;
+                    confirmObjName.textContent = d.objName || '';
+                    confirmReModal.classList.add('active');
+                });
 
                 dataTableBody.appendChild(tr);
                 lucide.createIcons();
@@ -357,7 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const plaqueta = d['PLAQUETA'];
             const nome = d['DESCRIÇÃO PATRIMONIO'];
             const estado = d['ESTADO DE \nCONS'];
-            const local = 'Não informado' ;
+            const local = 'Não informado';
             const imagem = 'Sem imagem';
             const pendencia = true;
 
@@ -410,6 +429,57 @@ document.addEventListener('DOMContentLoaded', () => {
             if (escola) await loadDatabase(escola);
         }, 2000);
     };
+
+
+    const confirmReModal = document.getElementById('confirmRedoModal');
+    const confirmOverlayDialog = document.getElementById('confirmOverlayDialog');
+    const confirmObjName = document.getElementById('confirmObjName');
+    const btnConfirmRedo = document.getElementById('btnConfirmRedo');
+    const btnCancelRedo = document.getElementById('btnCancelRedo');
+
+    confirmReModal.addEventListener('click', (e) => {
+        if (e.target === confirmReModal) {
+            confirmReModal.classList.remove('active');
+        }
+    });
+
+    btnConfirmRedo.addEventListener('click', async () => {
+        const objCode = btnConfirmRedo.dataset.code;
+
+        if (!objCode) return;
+
+        [btnConfirmRedo, btnCancelRedo].forEach((btn) => {
+            btn.style = 'opacity: 0.5; cursor: not-allowed';
+            btn.disabled = true;
+        });
+
+        btnConfirmRedo.querySelector('[data-lucide]').style.display = 'inline-block';
+
+        const { error } = await supabaseC.from('ObjInfo').update({ pendencia: true }).eq('objCode', objCode);
+
+        if (error) {
+            console.error('Erro ao inserir os objetos da escola:', error.message, error.details, error.hint);
+            confirmReModal.classList.remove('active');
+            return;
+        };
+
+        [btnConfirmRedo, btnCancelRedo].forEach((btn) => {
+            btn.style = 'opacity: 1; cursor: pointer';
+            btn.disabled = false;
+        });
+
+        btnConfirmRedo.querySelector('[data-lucide]').style.display = 'none';
+
+        btnConfirmRedo.dataset.code = '';
+
+        confirmReModal.classList.remove('active');
+    });
+
+    btnCancelRedo.addEventListener('click', () => {
+        btnConfirmRedo.dataset.code = '';
+
+        confirmReModal.classList.remove('active');
+    })
 
     verifyLogin();
     lucide.createIcons();

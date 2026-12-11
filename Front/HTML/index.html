@@ -13,7 +13,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="shortcut icon" href="assets/favicon.png" type="image/x-icon">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-     <script type="text/javascript" src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script type="text/javascript" src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
 </head>
 
@@ -295,6 +295,7 @@
                                 <th>Código</th>
                                 <th>Local</th>
                                 <th>Pendência</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody id="dataTableBody"></tbody>
@@ -302,6 +303,37 @@
                 </div>
 
                 <div class="recent-list mobile-only" id="dataList" style="margin-top: 12px"></div>
+
+                <div class="confirm-overlay active" id="confirmRedoModal" role="dialog" aria-modal="true"
+                    aria-labelledby="confirmModalTitle">
+                    <div class="confirm-overlay__dialog" id="confirmOverlayDialog">
+
+                        <div class="confirm-overlay__icon">
+                            <i data-lucide="rotate-ccw"></i>
+                        </div>
+
+                        <h3 class="confirm-overlay__title" id="confirmModalTitle">
+                            Voltar item para pendente?
+                        </h3>
+
+                        <p class="confirm-overlay__text">
+                            Deseja voltar <strong id="confirmObjName">"Cadeira de madeira"</strong> para o status
+                            pendente? Isso permitirá realizar uma nova vistoria.
+                        </p>
+
+                        <div class="confirm-overlay__actions">
+                            <button type="button" class="btn-secondary btnCancelRedo" id="btnCancelRedo">
+                                Cancelar
+                            </button>
+                            <button type="button" class="btn-primary btnConfirmRedo" id="btnConfirmRedo" data-code="">
+                                Sim, voltar para pendente
+                                <i data-lucide="loader-circle"></i>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
             </div>
         </div>
 
@@ -315,7 +347,6 @@
                     <div class="section-card info-card-main">
                         <div class="info-badge"><i data-lucide="cpu"></i></div>
                         <h3 class="info-title">Object Reader</h3>
-                        <p class="info-version">Versão 1.0.0</p>
                         <p class="info-desc">
                             Sistema de gestão de patrimônio escolar com leitura de
                             código de barras via câmera, desenvolvido para uso interno e

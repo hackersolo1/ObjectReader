@@ -2637,3 +2637,107 @@ button {
     background-color: var(--green);
     color: var(--green-text);
 }
+
+/* ============================================
+   MODAL DE CONFIRMAÇÃO
+   ============================================ */
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.confirm-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.confirm-overlay__dialog {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 400px;
+    padding: 24px;
+    text-align: center;
+    transform: scale(0.95) translateY(8px);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.confirm-overlay.active .confirm-overlay__dialog {
+    transform: scale(1) translateY(0);
+}
+
+.confirm-overlay__icon {
+    margin: 0 auto 14px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.confirm-overlay__icon [data-lucide] {
+    width: 48px;
+    height: 48px;
+    color: var(--orange-text)
+}
+
+.confirm-overlay__icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.confirm-overlay__title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+.confirm-overlay__text {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+.confirm-overlay__text strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.confirm-overlay__actions {
+    display: flex;
+    gap: 10px;
+}
+
+.confirm-overlay__actions .btn-secondary,
+.confirm-overlay__actions .btn-primary {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 14px;
+    font-size: 13px;
+}
+
+.btnConfirmRedo [data-lucide] {
+    display: none;
+    animation: spin 3s linear infinite;
+}
+
+/* Ajuste para telas muito estreitas (mobile) */
+@media (max-width: 420px) {
+    .confirm-overlay__actions {
+        flex-direction: column-reverse;
+    }
+}
