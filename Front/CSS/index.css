@@ -1871,6 +1871,28 @@ button {
     }
 }
 
+@keyframes rowBlink {
+    0% {
+        background-color: var(--yellow-light);
+    }
+
+    50% {
+        background-color: var(--orange);
+    }
+
+    100% {
+        background-color: transparent;
+    }
+}
+
+.history-table tbody tr {
+    transition: all 0.3s ease-in-out;
+}
+
+.history-table tbody tr.is-flashing {
+    background-color: var(--orange);
+}
+
 /* =============================================
    INFORMAÇÕES TÉCNICAS
    ============================================= */
@@ -2646,8 +2668,8 @@ button {
     inset: 0;
     z-index: 1000;
     background: rgba(15, 23, 42, 0.5);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     display: flex;
     align-items: center;
     justify-content: center;

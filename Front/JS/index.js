@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
         dataList.appendChild(div);
     };
 
-    async function loadDatabase(schoolName) {
+    async function loadDatabase(schoolName, scroll = false, customCode) {
         [statSub, statSubPendentes, subConcluido].forEach((e) => {
             e.style.opacity = 1;
         })
@@ -201,6 +201,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 mobileRender(d, ih);
 
                 const tr = document.createElement("tr");
+
+                tr.dataset.tableCode = d.objCode;
 
                 tr.innerHTML = `
                     <td class="objInfoTable">
@@ -230,6 +232,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     confirmObjName.textContent = d.objName || '';
                     confirmReModal.classList.add('active');
                 });
+
+                if (scroll && customCode) {
+                    if (tr.dataset.tableCode == customCode) {
+                        tr.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center',
+                            inline: 'nearest'
+                        });
+
+                        tr.classList.add('is-flashing');
+
+                        setTimeout(() => {
+                            tr.classList.remove('is-flashing')
+                        }, 1500);
+                    }
+                };
 
                 dataTableBody.appendChild(tr);
                 lucide.createIcons();
@@ -473,6 +491,8 @@ document.addEventListener('DOMContentLoaded', () => {
         btnConfirmRedo.dataset.code = '';
 
         confirmReModal.classList.remove('active');
+
+        await loadDatabase(escolaSelecionada?.value, true, objCode);
     });
 
     btnCancelRedo.addEventListener('click', () => {
