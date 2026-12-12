@@ -535,6 +535,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (data) {
             data.forEach((d) => {
+                if (d.objSchool !== escolaSelecionada?.value) return;
+
                 const dadosObjeto = {
                     'UNIDADE RESPONSÁVEL': 'SEED/NREMTN/LOGISTICA',
                     'PLAQUETA': d.objCode,
