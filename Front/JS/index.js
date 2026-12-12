@@ -525,7 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnExportItem.querySelector('#btnExportItemLoaderIcon').style.display = 'inline-block';
 
         btnExportItem.style = 'opacity: 0.5; cursor: not-allowed';
-        btnExportItem.disabed = true;
+        btnExportItem.disabled = true;
 
         const { data, error } = await supabaseC.from('ObjInfo').select('*');
 
@@ -571,8 +571,8 @@ document.addEventListener('DOMContentLoaded', () => {
         btnExportItem.querySelector('#btnExportItemDefaultIcon').style.display = 'inline-block';
         btnExportItem.querySelector('#btnExportItemLoaderIcon').style.display = 'none';
 
-        btnExportItem.style = 'opacity: 1; cursor: cursor';
-        btnExportItem.disabed = false;
+        btnExportItem.style = 'opacity: 1; cursor: pointer';
+        btnExportItem.disabled = false;
     });
 
     verifyLogin();
