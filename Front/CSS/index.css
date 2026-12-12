@@ -509,7 +509,7 @@ body {
     font-size: 22px;
 }
 
-#btnAddItem #btnAddItemLoaderIcon {
+#btnAddItem #btnAddItemLoaderIcon, #btnExportItem #btnExportItemLoaderIcon {
     display: none;
     animation: spin 3s linear infinite;
 }

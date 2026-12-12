@@ -175,6 +175,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     async function loadDatabase(schoolName, scroll = false, customCode) {
+        let total = 0;
+        let concluidos = 0;
+
         [statSub, statSubPendentes, subConcluido].forEach((e) => {
             e.style.opacity = 1;
         })
@@ -189,11 +192,15 @@ document.addEventListener('DOMContentLoaded', () => {
             dataTableBody.innerHTML = '';
             dataList.innerHTML = '';
 
+            total = data.length;
+
             statTotal.textContent = 0;
             statPendentes.textContent = 0;
             statConcluido.textContent = 0;
 
             data.forEach((d) => {
+                if (!d.pendencia) concluidos += 1;
+
                 var ih = null;
 
                 ih = d.img_url != 'Sem imagem' ? `<img src="${d.img_url}" alt="Imagem do objeto" class="image_tumbnail"/>` : '📦';
@@ -261,6 +268,10 @@ document.addEventListener('DOMContentLoaded', () => {
             [statSub, statSubPendentes, subConcluido].forEach((e) => {
                 e.style.opacity = 0;
             });
+
+            if (total == concluidos) {
+                btnExportItem.style.display = 'inline-flex';
+            }
         };
     };
 
@@ -450,7 +461,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     const confirmReModal = document.getElementById('confirmRedoModal');
-    const confirmOverlayDialog = document.getElementById('confirmOverlayDialog');
     const confirmObjName = document.getElementById('confirmObjName');
     const btnConfirmRedo = document.getElementById('btnConfirmRedo');
     const btnCancelRedo = document.getElementById('btnCancelRedo');
@@ -492,6 +502,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         confirmReModal.classList.remove('active');
 
+        btnExportItem.style.display = 'none';
+
         await loadDatabase(escolaSelecionada?.value, true, objCode);
     });
 
@@ -499,7 +511,65 @@ document.addEventListener('DOMContentLoaded', () => {
         btnConfirmRedo.dataset.code = '';
 
         confirmReModal.classList.remove('active');
-    })
+    });
+
+    const btnExportItem = document.getElementById('btnExportItem');
+    let dados = [];
+
+    btnExportItem.addEventListener('click', async () => {
+        dados = []
+
+        btnExportItem.querySelector('#btnExportItemDefaultIcon').style.display = 'none';
+        btnExportItem.querySelector('#btnExportItemLoaderIcon').style.display = 'inline-block';
+
+        btnExportItem.style = 'opacity: 0.5; cursor: not-allowed';
+        btnExportItem.disabed = true;
+
+        const { data, error } = await supabaseC.from('ObjInfo').select('*');
+
+        if (error) {
+            console.error('Erro ao buscar os objetos da escola:', error.message, error.details, error.hint);
+            confirmReModal.classList.remove('active');
+            return;
+        };
+
+        if (data) {
+            data.forEach((d) => {
+                const dadosObjeto = {
+                    'UNIDADE RESPONSÁVEL': 'SEED/NREMTN/LOGISTICA',
+                    'PLAQUETA': d.objCode,
+                    'DESCRIÇÃO PATRIMONIO': d.objName,
+                    'CEDIDO PARA': '-',
+                    'CLASSE': 'Equipamentos de Processamento de Dados',
+                    'ESTADO DE \nCONS': d.objState,
+                    'DATA \nAQUISIÇÃO': '09/12/2025',
+                    'DATA CESSÃO INICIO': '',
+                    'DATA CESSÃO FIM': '',
+                    'TIPO \nINCORPORAÇÃO': 'Inventário',
+                    'VALOR \nAQUISIÇÃO': 0.00,
+                    'VALOR \nLÍQUIDO': 0.00,
+                    'SITUAÇÃO ATUAL': 'Em Almoxarifado',
+                    'NÃO ENCONTRADO': '',
+                    'NÃO ENCONTRADO DATA': '',
+                    'LINK IMAGEM': d.img_url,
+                };
+
+                dados.push(dadosObjeto);
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(dados);
+            const workbook = XLSX.utils.book_new();
+
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Page 1");
+            XLSX.writeFile(workbook, "relatorio_entidade_exportacao.xlsx");
+        };
+
+        btnExportItem.querySelector('#btnExportItemDefaultIcon').style.display = 'inline-block';
+        btnExportItem.querySelector('#btnExportItemLoaderIcon').style.display = 'none';
+
+        btnExportItem.style = 'opacity: 1; cursor: cursor';
+        btnExportItem.disabed = false;
+    });
 
     verifyLogin();
     lucide.createIcons();
