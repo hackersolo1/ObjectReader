@@ -39,13 +39,25 @@ const sentIcon = document.getElementById("sentIcon");
 
 const escolaSelecionada = document.getElementById('escolaSelecionada');
 
+// Botões do scanner
+const btnTakePhoto = document.getElementById('btnTakePhoto');
+const photoScanInput = document.createElement('input');
+photoScanInput.type = "file";
+photoScanInput.accept = "image/*";
+photoScanInput.capture = "environment";
+photoScanInput.style.display = "none";
+document.body.appendChild(photoScanInput);
+
 let engine = null;
 let scannedCode = "";
 let currentObj = null;
 let photoFile = null;
 let enviado = false;
 
-// Troca o trio de ícones do botão: idle (enviar), loading (spinner), sent (check).
+// =============================================
+// FUNÇÕES DE ESTADO E VISUAL
+// =============================================
+
 function setSendVisual(estado) {
     if (sendIcon) sendIcon.style.display = estado === "idle" ? "inline-block" : "none";
     if (loaderIcon) loaderIcon.style.display = estado === "loading" ? "inline-block" : "none";
@@ -98,7 +110,6 @@ function renderPendencia(d) {
 objStateInput?.addEventListener("change", () => {
     if (!currentObj) return;
 
-    // A seleção vale para a regra da foto e para o envio, não só para o visual.
     currentObj.objState = objStateInput.value || currentObj.objState;
     aplicarEstadoVisual();
     if (needsPhoto) needsPhoto.hidden = !precisaNovaFoto(currentObj);
@@ -121,6 +132,7 @@ function updateSendState() {
         : "Enviar objeto e marcar como concluído";
 };
 
+// Foto para o objeto (Upload)
 const photoInput = document.createElement("input");
 photoInput.type = "file";
 photoInput.accept = "image/*";
@@ -158,7 +170,7 @@ function setStatus(message, isError = false) {
     statusMsg.style.color = isError ? "var(--red-text)" : "";
 };
 
-// Motor nativo (BarcodeDetector / ML Kit no Android, Vision no iOS 17+).
+// Motor nativo (BarcodeDetector)
 function createNativeEngine() {
     let stream = null;
     let interval = null;
@@ -210,7 +222,7 @@ function createNativeEngine() {
     };
 };
 
-// Motor ZXing (fallback para iOS/Safari/Firefox) — carregado só quando necessário.
+// Carrega o ZXing apenas quando necessário
 function ensureZXing() {
     if (window.ZXing) return Promise.resolve();
 
@@ -223,13 +235,13 @@ function ensureZXing() {
     });
 };
 
-function createZXingEngine() {
-    let codeReader = null;
-    let controls = null;
+// Motor ZXing para FOTO (estático)
+function createZXingPhotoEngine() {
+    let reader = null;
 
     return {
-        name: "zxing",
-        async start(video, onDetect) {
+        name: "zxing-photo",
+        async start(file, onDetect) {
             await ensureZXing();
 
             const hints = new Map();
@@ -241,66 +253,96 @@ function createZXingEngine() {
             ]);
             hints.set(window.ZXing.DecodeHintType.TRY_HARDER, true);
 
-            codeReader = new window.ZXing.BrowserMultiFormatReader(hints, 300);
-            controls = await codeReader.decodeFromConstraints(
-                {
-                    video: {
-                        facingMode: { ideal: "environment" },
-                        width: { ideal: 1280 },
-                        height: { ideal: 720 },
-                    },
-                },
-                video,
-                (result, error) => {
-                    if (error) {
-                        const esperado =
-                            error instanceof window.ZXing.NotFoundException ||
-                            error instanceof window.ZXing.ChecksumException ||
-                            error instanceof window.ZXing.FormatException;
+            reader = new window.ZXing.BrowserMultiFormatReader(hints, 300);
 
-                        if (!esperado) {
-                            console.warn("Erro na leitura ZXing:", error);
-                            setStatus(`Erro na leitura: ${error?.message || error}`, true);
-                        };
-                    };
-
-                    if (result) onDetect(result.getText());
-                },
-            );
+            const url = URL.createObjectURL(file);
+            try {
+                const result = await reader.decodeFromImageUrl(url);
+                if (result) onDetect(result.getText());
+            } catch (err) {
+                if (err instanceof window.ZXing.NotFoundException) {
+                    setStatus("Nenhum código encontrado na foto.", true);
+                } else {
+                    setStatus(`Erro na leitura: ${err?.message || err}`, true);
+                }
+            } finally {
+                URL.revokeObjectURL(url);
+                reader.reset();
+                reader = null;
+            }
         },
         stop() {
-            if (controls) {
-                try {
-                    controls.stop();
-                } catch (err) {
-                    console.warn("Erro ao parar o ZXing:", err);
-                }
-                controls = null;
-            };
-
-            codeReader?.reset();
-            codeReader = null;
-
-            if (scannerVideo.srcObject) {
-                scannerVideo.srcObject.getTracks().forEach((track) => track.stop());
-                scannerVideo.srcObject = null;
-            };
+            reader?.reset();
+            reader = null;
         },
     };
-};
+}
 
+// Só cria engine se o BarcodeDetector existir!
 async function createEngine() {
     if ("BarcodeDetector" in window) {
         try {
             const supported = await window.BarcodeDetector.getSupportedFormats();
             if (FORMATS.some((f) => supported.includes(f))) return createNativeEngine();
         } catch (err) {
-            console.warn("BarcodeDetector indisponível, usando ZXing:", err);
+            console.warn("BarcodeDetector indisponível:", err);
         };
     };
 
-    return createZXingEngine();
+    return null;
 }
+
+// =============================================
+// VERIFICAÇÃO DE SUPORTE E UI
+// =============================================
+
+async function verifyBarCode() {
+    let temNativo = false;
+
+    if ("BarcodeDetector" in window) {
+        try {
+            const supported = await window.BarcodeDetector.getSupportedFormats();
+            temNativo = FORMATS.some((f) => supported.includes(f));
+        } catch (e) {
+            temNativo = false;
+        }
+    }
+
+    if (!temNativo) {
+        if (btnStart) btnStart.style.display = 'none';
+        if (btnTakePhoto) btnTakePhoto.style.display = 'flex';
+        if (idleScreen) idleScreen.style.display = "none";
+    } else {
+        if (btnStart) btnStart.style.display = 'flex';
+        if (btnTakePhoto) btnTakePhoto.style.display = 'none';
+    }
+};
+
+// Chama a verificação assim que a página carrega
+verifyBarCode();
+
+// =============================================
+// AÇÕES DE FOTO DO SCANNER
+// =============================================
+
+btnTakePhoto?.addEventListener('click', () => {
+    photoScanInput.click();
+});
+
+photoScanInput.addEventListener("change", async () => {
+    const file = photoScanInput.files?.[0];
+    if (!file) return;
+
+    resetResult();
+    if (idleScreen) idleScreen.style.display = "none";
+    setStatus("Lendo código da foto...");
+
+    const engine = createZXingPhotoEngine();
+    await engine.start(file, onDetected);
+
+    // Limpa o input para que a mesma foto possa ser selecionada novamente se precisar
+    photoScanInput.value = "";
+});
 
 // =============================================
 // FLUXO DO SCANNER
@@ -362,25 +404,39 @@ async function startScanner() {
 
     try {
         engine = await createEngine();
+
+        if (!engine) {
+            setStatus("Seu navegador não suporta leitura ao vivo. Use o botão de tirar foto.", true);
+            stopScanner();
+            return;
+        };
+
         console.info(`Scanner usando o motor: ${engine.name}`);
+
         await engine.start(scannerVideo, onDetected);
 
         btnStart.style.display = "none";
         btnStop.style.display = "flex";
+
         updateBadge(true);
+
         const dimensao = scannerVideo.videoWidth
             ? `${scannerVideo.videoWidth}×${scannerVideo.videoHeight}`
             : "vídeo sem frames";
+
         setStatus(`Aponte para o código... (${engine.name}, ${dimensao})`);
+
         history.pushState({}, "", "#scanner-ativo");
     } catch (err) {
         console.error("Erro ao iniciar o scanner:", err);
+
         setStatus(
             err?.name === "NotAllowedError"
                 ? "Permissão de câmera negada."
                 : err?.message || "Erro ao acessar a câmera.",
             true,
         );
+
         stopScanner();
     };
 };
@@ -389,11 +445,20 @@ function stopScanner() {
     engine?.stop();
     engine = null;
 
-    scannerVideo.style.display = "none";
-    btnStart.style.display = "flex";
-    btnStop.style.display = "none";
-    idleScreen.style.display = "flex";
+    if (scannerVideo) {
+        scannerVideo.style.display = "none";
+        if (scannerVideo.srcObject) scannerVideo.srcObject = null;
+    };
+
+    if ("BarcodeDetector" in window) {
+        btnStart.style.display = "flex";
+        btnStop.style.display = "none";
+    };
+
+    if (idleScreen) idleScreen.style.display = "flex";
+
     updateBadge(false);
+
     history.pushState({}, "", "#scanner-inativo");
 };
 
