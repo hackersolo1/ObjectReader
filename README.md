@@ -1,79 +1,145 @@
 # ObjectReader
 
-## 📚 Visão Geral do Projeto
+## 📚 Visão Geral
 
-O **ObjectReader** é um sistema de inventário e gestão de ativos desenvolvido para o **Colégio Estadual Mathias Jacomel**. Sua principal finalidade é facilitar a catalogação, o controle e a localização de bens e equipamentos dentro da instituição, utilizando tecnologia de leitura de QR Code/código de barras para agilizar o processo. A aplicação permite que os usuários registrem, consultem, editem e excluam informações de ativos de forma eficiente, garantindo uma gestão patrimonial mais organizada e acessível.
+O **ObjectReader** é um sistema de inventário e gestão do patrimônio escolar. Ele permite catalogar, localizar e conferir bens e equipamentos usando leitura de código de barras/QR Code, com os dados centralizados no [Supabase](https://supabase.com/).
 
-## ✨ Funcionalidades Principais
+A aplicação é 100% estática (HTML, CSS e JavaScript), sem build e sem `npm install` — tudo o que é externo vem por CDN. O acesso é restrito por login Google, e cada usuário enxerga apenas as escolas às quais está vinculado.
 
-*   **Leitura de QR Code/Código de Barras:** Utiliza a câmera do dispositivo para escanear e identificar ativos rapidamente.
-*   **Gestão Completa de Ativos (CRUD):** Permite **C**riar, **R**eferenciar (visualizar), **U**pdate (editar) e **D**eletar informações de cada item.
-*   **Detalhes do Ativo:** Armazena informações cruciais como nome, código de identificação, localização, estado de conservação, observações e uma imagem associada.
-*   **Autenticação Segura:** Integração com autenticação via Google OAuth, garantindo que apenas usuários autorizados possam acessar e manipular os dados.
-*   **Persistência de Dados:** Todos os dados e imagens são armazenados de forma segura e escalável utilizando o Supabase.
-*   **Interface Responsiva:** Design adaptável para uso tanto em desktops quanto em dispositivos móveis, ideal para inventários em campo.
+## ✨ Funcionalidades
 
-## 🚀 Tecnologias Utilizadas
+- **Login com Google (Supabase Auth)** e verificação de sessão; usuários sem sessão são redirecionados para a tela de login.
+- **Vínculo e-mail → escolas** na tabela `login`: o seletor de escolas mostra apenas as unidades do usuário.
+- **Seletor de escola** na sidebar (desktop) e no header (mobile), com a escolha persistida em `localStorage`.
+- **Dashboard** com contadores de Total, Pendentes e Concluídos da escola selecionada.
+- **Página Dados**: tabela no desktop e cards no mobile, ambos alimentados pela mesma consulta filtrada por escola.
+- **Importação de planilha**, **exportação XLSX** do relatório e ação **"Refazer vistoria"** (marca o item como pendente novamente).
+- **Scanner em dois modos**:
+  - **Câmera ao vivo** via `BarcodeDetector` (ML Kit no Android/Chrome/Edge);
+  - **Modo foto** via ZXing, para navegadores que não têm `BarcodeDetector` (Safari/iOS, por exemplo). Nesse modo, o botão "Iniciar Scanner" dá lugar a **"Tirar uma foto"**, e o código é lido da imagem capturada.
+  - Formatos suportados: **EAN-13, Code 128, QR Code e UPC-A**.
+- **Painel do objeto escaneado**: nome, código, local editável, estado (Bom/Regular/Inservível), situação (Pendente/Concluído), foto e envio.
+- **Regra de negócio**: objeto **Inservível** exige prova fotográfica para liberar o envio (foto nova ou já registrada).
+- **Envio**: atualiza local e estado no `ObjInfo`, sobe a foto (quando houver) para o Storage e marca a pendência como concluída (`pendencia: false`).
+- **Interface responsiva**, com bottom nav e seletor de escola próprios para mobile.
 
-O projeto foi construído com uma pilha de tecnologias web modernas e eficientes:
+## 🚀 Tecnologias
 
-*   **HTML5:** Estrutura semântica e base da interface do usuário.
-*   **CSS3:** Estilização e responsividade para uma experiência de usuário consistente.
-*   **JavaScript:** Lógica de negócios, manipulação do DOM, integração com APIs e controle de fluxo da aplicação.
-*   **Supabase:** Backend-as-a-Service (BaaS) para:
-    *   **Autenticação (Auth):** Gerenciamento de usuários e login via Google.
-    *   **Banco de Dados (PostgreSQL):** Armazenamento estruturado das informações dos ativos.
-    *   **Armazenamento (Storage):** Hospedagem das imagens dos ativos.
-*   **WebRTC (MediaDevices API):** Acesso à câmera do dispositivo para a funcionalidade de scanner.
-
-## 🛠️ Como Executar Localmente
-
-Para configurar e executar o **ObjectReader** em seu ambiente de desenvolvimento local, siga os passos abaixo:
-
-1.  **Clone o Repositório:**
-    ```bash
-    git clone https://github.com/hackersolo1/ObjectReader.git
-    cd ObjectReader/Front
-    ```
-
-2.  **Configuração do Supabase:**
-    *   Crie um projeto no [Supabase](https://supabase.com/).
-    *   Configure as tabelas e políticas de segurança (`RLS`) conforme a estrutura de dados do projeto (tabela `objects` com campos `name`, `code`, `local`, `state`, `obs`, `img_url`, `user_id`).
-    *   Obtenha suas chaves `Anon Public` e `URL` do projeto Supabase.
-    *   No arquivo `script.js`, atualize as variáveis `supabaseC` com suas credenciais:
-        ```javascript
-        const supabaseC = supabase.createClient(
-            "SUA_URL_SUPABASE",
-            "SUA_CHAVE_ANON_PUBLIC"
-        );
-        ```
-    *   Configure a autenticação Google OAuth no Supabase e no Google Cloud Console.
-
-3.  **Servidor Local:**
-    Como a aplicação utiliza APIs de câmera e funcionalidades de backend, é recomendado executá-la através de um servidor web local. Você pode usar o Python para isso:
-    ```bash
-    python3 -m http.server 8000
-    ```
-
-4.  **Acesse no Navegador:**
-    Abra seu navegador e acesse `http://localhost:8000`.
+- **HTML5 / CSS3 / JavaScript** (ES Modules), sem frameworks e sem etapa de build.
+- **Supabase**:
+  - **Auth**: login Google OAuth;
+  - **Postgres**: tabelas `ObjInfo`, `escolas` e `login`;
+  - **Storage**: bucket `codeReaderImgFiles` para fotos dos objetos e emblemas das escolas.
+- **BarcodeDetector API** — leitura nativa de códigos na câmera.
+- **ZXing** (`@zxing/library@0.21.3`, via CDN) — leitura de imagem estática no modo foto, carregada sob demanda.
+- **Lucide** (ícones), **SheetJS** (planilhas), **html2pdf** (exportação) e **Google Fonts** (Syne + DM Sans).
 
 ## 📂 Estrutura do Projeto
 
 ```
 ObjectReader/
-├── Front/                  # Contém os arquivos do frontend da aplicação
-│   ├── index.html          # Página principal da interface do usuário
-│   ├── style.css           # Estilos CSS da aplicação
-│   └── script.js           # Lógica JavaScript principal (CRUD, Supabase, Scanner)
-├── LICENSE                 # Arquivo de licença do projeto
-└── README.md               # Este arquivo
+├── Front/
+│   ├── index.html            # Entrada: redireciona para HTML/index.html (preserva ?query e #hash)
+│   ├── assets/
+│   │   └── favicon.png
+│   ├── HTML/
+│   │   ├── index.html        # Aplicação (dashboard, scanner, dados, informações)
+│   │   └── login.html        # Tela de login
+│   ├── CSS/
+│   │   ├── index.css
+│   │   └── login.css
+│   └── JS/
+│       ├── index.js          # Sessão, escolas, tabela/cards, importação e exportação
+│       ├── scanner.js        # Motores de leitura, painel do objeto e envio
+│       ├── login.js          # OAuth com Google
+│       └── sheetParser.js    # Leitura da planilha importada
+├── LICENSE                   # GNU GPL v3
+└── README.md
 ```
+
+> `Front/JS/script.copy.js` é a versão legada do app e **não é carregado** pelas páginas atuais.
+
+## 🛠️ Como Executar Localmente
+
+1. Clone o repositório e entre na pasta do frontend:
+
+   ```bash
+   git clone https://github.com/hackersolo1/ObjectReader.git
+   cd ObjectReader/Front
+   ```
+
+2. Suba um servidor estático (necessário por causa dos ES Modules):
+
+   ```bash
+   python -m http.server 8000
+   # ou: npx serve .
+   ```
+
+3. Abra `http://localhost:8000` — o `index.html` da raiz redireciona para `HTML/index.html`.
+
+Observações:
+
+- A **câmera ao vivo** exige contexto seguro: `HTTPS` ou `localhost`. Em celular acessando por IP (`http://192.168.x.x`), o `getUserMedia` é bloqueado pelo navegador.
+- O **modo foto** não depende disso: usa o seletor de arquivos/câmera do sistema.
+- Não há build nem `npm install`; as bibliotecas externas são carregadas por CDN.
+
+## 🗄️ Configuração do Supabase
+
+As credenciais estão definidas diretamente em `Front/JS/index.js`, `Front/JS/scanner.js` e `Front/JS/login.js`. A chave usada é a **publishable** (pode ficar exposta no cliente); a proteção real dos dados é feita por **Row Level Security (RLS)**. Nunca coloque a `service_role` no frontend.
+
+Tabelas esperadas:
+
+| Tabela | Colunas principais |
+| --- | --- |
+| `ObjInfo` | `objCode`, `objName`, `objLocal`, `objState`, `objSchool`, `img_url`, `img_name`, `pendencia` |
+| `escolas` | `nome`, `emblema` |
+| `login` | `email`, `escola` |
+
+- **Storage**: bucket `codeReaderImgFiles`, com as fotos em `private/<arquivo>`. Também é dele que vêm os emblemas das escolas.
+- **RLS** precisa permitir, para usuários autenticados: `SELECT` em `ObjInfo`/`escolas`, `SELECT` em `login` restrito ao próprio e-mail, `UPDATE` em `ObjInfo` e `INSERT`/`UPDATE`/`SELECT` no bucket conforme o fluxo.
+- **Google OAuth**: em *Authentication → URL Configuration*, configure a **Site URL** e inclua em **Redirect URLs** o destino usado pelo app, por exemplo `https://seu-dominio/HTML/index.html` e `http://localhost:8000/HTML/index.html`. No Google Cloud Console, o URI de redirecionamento é o callback do Supabase: `https://<project-ref>.supabase.co/auth/v1/callback`.
+
+## 🔍 Como o Scanner Funciona
+
+```
+verifyBarCode()          → escolhe a UI: "Iniciar Scanner" (nativo) ou "Tirar uma foto" (modo foto)
+createNativeEngine()     → câmera ao vivo com BarcodeDetector
+createZXingPhotoEngine() → lê o código de uma foto capturada/enviada (ZXing)
+        ↓
+onDetected(código)       → preenche o resultado e libera "Usar Código"
+        ↓
+#btnUse                  → busca o objeto em ObjInfo por objCode
+        ↓
+showObjInfo()            → painel com local editável, estado, situação e foto
+        ↓
+Enviar                   → upload da foto (se houver) + UPDATE { objLocal, objState, pendencia: false }
+        ↓
+evento "objinfo:updated" → a tabela desktop e os cards mobile recarregam
+```
+
+O modo foto foi pensado para o Safari/iOS, onde a `BarcodeDetector` não existe. Códigos em superfícies curvas ou com reflexo (garrafas PET, plásticos brilhantes) podem falhar em qualquer leitor — vale enquadrar um código plano, com boa luz e as margens brancas visíveis.
+
+## ☁️ Deploy
+
+O app é estático. Na Vercel:
+
+- **Root Directory**: `Front`
+- **Framework Preset**: Other
+- **Build Command**: vazio
+- **Output Directory**: `.`
+
+Não há `vercel.json`; a navegação por hash dispensa rewrites. Se publicar a raiz do repositório sem ajustar o Root Directory, a URL correta passa a ser `/Front/HTML/index.html`.
+
+## ⚠️ Limitações Conhecidas
+
+- Câmera ao vivo depende de `BarcodeDetector`; em navegadores sem suporte, use o modo foto.
+- O modo foto lê uma imagem por vez — sem leitura contínua.
+- As credenciais do Supabase estão no código (chave publishable); a segurança depende integralmente das políticas de RLS.
 
 ## 🤝 Contribuição
 
-Contribuições são bem-vindas! Se você tiver sugestões de melhoria, encontrar bugs ou quiser adicionar novas funcionalidades, sinta-se à vontade para abrir uma *issue* ou enviar um *pull request*.
+Contribuições são bem-vindas! Abra uma *issue* ou envie um *pull request* com sugestões, correções ou novas funcionalidades.
 
 ## 📄 Licença
 
-Este projeto está licenciado sob a [Licença MIT](LICENSE).
+Este projeto está licenciado sob a **GNU General Public License v3.0** — veja [LICENSE](LICENSE).

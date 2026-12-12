@@ -178,6 +178,8 @@ document.addEventListener('DOMContentLoaded', () => {
         let total = 0;
         let concluidos = 0;
 
+        btnExportItem.style.display = 'none';
+
         [statSub, statSubPendentes, subConcluido].forEach((e) => {
             e.style.opacity = 1;
         })
