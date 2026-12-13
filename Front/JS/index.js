@@ -271,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.style.opacity = 0;
             });
 
-            if (total == concluidos) {
+            if (total == concluidos && total > 0) {
                 btnExportItem.style.display = 'inline-flex';
             }
         };
