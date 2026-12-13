@@ -157,6 +157,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const subConcluido = document.getElementById('subConcluido');
 
     function mobileRender(d, imagem) {
+        dataList.innerHTML = '';
+
         const div = document.createElement('div');
         div.classList.add('recent-item', 'data-card');
 
@@ -418,6 +420,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             };
 
+            if (!plaqueta || !String(plaqueta).trim()) return;
+
             if (data && data.length > 0) {
                 const { error: error2 } = await supabaseC.from('ObjInfo').update({ pendencia: pendencia, objName: nome }).eq('objCode', plaqueta);
 
@@ -457,7 +461,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btnAddItemDefaultIcon.style.display = 'inline-block';
             btnAddItemLoaderIcon.style.display = 'none';
 
-            if (escola) await loadDatabase(escola);
+            if (escola) await loadDatabase(escola); 
         }, 2000);
     };
 
