@@ -157,8 +157,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const subConcluido = document.getElementById('subConcluido');
 
     function mobileRender(d, imagem) {
-        dataList.innerHTML = '';
-
         const div = document.createElement('div');
         div.classList.add('recent-item', 'data-card');
 
