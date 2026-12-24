@@ -298,37 +298,6 @@
                 </div>
 
                 <div class="recent-list mobile-only" id="dataList" style="margin-top: 12px"></div>
-
-                <div class="confirm-overlay" id="confirmRedoModal" role="dialog" aria-modal="true"
-                    aria-labelledby="confirmModalTitle">
-                    <div class="confirm-overlay__dialog" id="confirmOverlayDialog">
-
-                        <div class="confirm-overlay__icon">
-                            <i data-lucide="rotate-ccw"></i>
-                        </div>
-
-                        <h3 class="confirm-overlay__title" id="confirmModalTitle">
-                            Voltar item para pendente?
-                        </h3>
-
-                        <p class="confirm-overlay__text">
-                            Deseja voltar <strong id="confirmObjName">"Cadeira de madeira"</strong> para o status
-                            pendente? Isso permitirá realizar uma nova vistoria.
-                        </p>
-
-                        <div class="confirm-overlay__actions">
-                            <button type="button" class="btn-secondary btnCancelRedo" id="btnCancelRedo">
-                                Cancelar
-                            </button>
-                            <button type="button" class="btn-primary btnConfirmRedo" id="btnConfirmRedo" data-code="">
-                                Sim, voltar para pendente
-                                <i data-lucide="loader-circle"></i>
-                            </button>
-                        </div>
-
-                    </div>
-                </div>
-
             </div>
         </div>
 
@@ -507,6 +476,118 @@
             </button>
         </div>
     </nav>
+
+    <!-- ============================================================
+       MODAL DE CONFIRMAÇÃO
+       Fica fora das .page: o filter da animação de .page.active cria
+       um containing block e quebra o position:fixed do overlay.
+  ============================================================ -->
+    <div class="confirm-overlay" id="confirmRedoModal" role="dialog" aria-modal="true"
+        aria-labelledby="confirmModalTitle">
+        <div class="confirm-overlay__dialog" id="confirmOverlayDialog">
+
+            <div class="confirm-overlay__icon">
+                <i data-lucide="rotate-ccw"></i>
+            </div>
+
+            <h3 class="confirm-overlay__title" id="confirmModalTitle">
+                Voltar item para pendente?
+            </h3>
+
+            <p class="confirm-overlay__text">
+                Deseja voltar <strong id="confirmObjName">"Cadeira de madeira"</strong> para o status
+                pendente? Isso permitirá realizar uma nova vistoria.
+            </p>
+
+            <div class="confirm-overlay__actions">
+                <button type="button" class="btn-secondary btnCancelRedo" id="btnCancelRedo">
+                    Cancelar
+                </button>
+                <button type="button" class="btn-primary btnConfirmRedo" id="btnConfirmRedo" data-code="">
+                    Sim, voltar para pendente
+                    <i data-lucide="loader-circle"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="edit-overlay" id="editObjModal" role="dialog" aria-modal="true" aria-labelledby="editObjTitle">
+        <div class="edit-overlay__dialog">
+            <div class="edit-overlay__header">
+                <div class="edit-overlay__icon">
+                    <i data-lucide="pencil"></i>
+                </div>
+                <div class="edit-overlay__heading">
+                    <h3 class="edit-overlay__title" id="editObjTitle">Editar objeto</h3>
+                    <p class="edit-overlay__subtitle">Altere apenas o local e o estado.</p>
+                </div>
+                <button type="button" class="edit-overlay__close" id="editObjClose" aria-label="Fechar">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div class="edit-overlay__body">
+                <div class="edit-overlay__grid">
+                    <div class="form-group">
+                        <label for="editObjName">Nome</label>
+                        <input type="text" id="editObjName" disabled />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editObjCode">Código</label>
+                        <input type="text" id="editObjCode" disabled />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editObjLocal">Local</label>
+                        <input type="text" id="editObjLocal" placeholder="Ex.: Biblioteca" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editObjState">Estado</label>
+                        <select id="editObjState">
+                            <option value="" disabled>Selecione...</option>
+                            <option value="Bom">Bom</option>
+                            <option value="Regular">Regular</option>
+                            <option value="Inservível">Inservível</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editObjSchool">Escola</label>
+                        <input type="text" id="editObjSchool" disabled />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Situação</label>
+                        <span class="item-badge edit-overlay__badge" id="editObjPendencia">—</span>
+                    </div>
+                </div>
+
+                <div class="form-group edit-overlay__photo-field">
+                    <label>Foto atual · clique para trocar</label>
+                    <div class="edit-overlay__photo" id="edit-overlay__photo">
+                        <img id="editObjImage" alt="Foto do objeto" />
+                        <i data-lucide="image-off"></i>
+                        <span id="image-text">Foto do objeto</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="edit-overlay__actions">
+                <button type="button" class="btn-secondary" id="editObjCancel">Cancelar</button>
+                <button type="button" class="btn-primary" id="editObjSave">
+                    <i data-lucide="check" id="checkIcon"></i> 
+                    <i data-lucide="loader-circle" id="loaderEditIcon"></i>
+                    <span class="editObjSaveText" id="editObjSaveText">Salvar alterações</span>
+                </button>
+            </div>
+            <div class="error-container">
+                <span class="is-error" id="errorEditSpan"></span>
+            </div>
+        </div>
+    </div>
 
     <script type="module" src="../JS/index.js"></script>
     <script type="module" src="../JS/scanner.js"></script>

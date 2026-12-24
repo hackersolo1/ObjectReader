@@ -174,6 +174,245 @@ document.addEventListener('DOMContentLoaded', () => {
         dataList.appendChild(div);
     };
 
+    const editModal = document.getElementById('editObjModal');
+
+    const editObjNameInput = document.getElementById('editObjName');
+    const editObjCodeInput = document.getElementById('editObjCode');
+    const editObjLocalInput = document.getElementById('editObjLocal');
+    const editObjStateInput = document.getElementById('editObjState');
+    const editObjSchoolInput = document.getElementById('editObjSchool');
+
+    const editOverlayPhoto = document.getElementById('edit-overlay__photo');
+    const photoInput = document.createElement("input");
+
+    const errorEditSpan = document.getElementById('errorEditSpan');
+
+    const checkIcon = document.getElementById('checkIcon');
+    const loaderEditIcon = document.getElementById('loaderEditIcon');
+    const editObjSaveText = document.getElementById('editObjSaveText');
+
+    photoInput.type = "file";
+    photoInput.accept = "image/*";
+    photoInput.capture = "environment";
+    photoInput.style.display = "none";
+    document.body.appendChild(photoInput);
+
+    const editObjPendenciaBadge = document.getElementById('editObjPendencia');
+    const editObjImage = document.getElementById('editObjImage');
+    const imageText = document.getElementById('image-text');
+
+    const editObjSaveBtn = document.getElementById('editObjSave');
+
+    editObjLocalInput.addEventListener('input', () => {
+        const currentLocalText = editObjLocalInput.value;
+
+        if (currentLocalText == '' || currentLocalText == 'Não informado') {
+            errorEditSpan.textContent = 'Informe o local do objeto pra concluir.';
+            errorEditSpan.style.display = 'inline-block';
+
+            editObjSaveBtn.style = 'opacity: 0.5; cursor: not-allowed';
+            editObjSaveBtn.disabled = true;
+
+            return;
+        };
+
+        errorEditSpan.style.display = 'none';
+
+        editObjSaveBtn.style = 'opacity: 1; cursor: pointer';
+        editObjSaveBtn.disabled = false;
+        editObjSaveBtn.title = 'Clique aqui para salvar as alterações';
+    })
+
+    editObjStateInput.addEventListener('change', (e) => {
+        const currentSelectedState = editObjStateInput.value;
+
+        if (currentSelectedState == 'Inservível' && !photoInput.files?.[0] && !editObjImage.src) {
+            errorEditSpan.textContent = 'Objeto inservível precisa de foto pra concluir.';
+            errorEditSpan.style.display = 'inline-block';
+
+            editObjSaveBtn.style = 'opacity: 0.5; cursor: not-allowed';
+            editObjSaveBtn.disabled = true;
+            editObjSaveBtn.title = 'Carregue uma imagem'
+
+            return;
+        };
+
+        errorEditSpan.style.display = 'none';
+
+        editObjSaveBtn.style = 'opacity: 1; cursor: pointer';
+        editObjSaveBtn.disabled = false;
+        editObjSaveBtn.title = 'Clique aqui para salvar as alterações';
+    });
+
+    editOverlayPhoto.addEventListener('click', () => photoInput.click());
+
+    photoInput.addEventListener("change", () => {
+        const file = photoInput.files?.[0];
+        const currentSelectedState = editObjStateInput.value;
+
+        if (!file && currentSelectedState == 'Inservível') {
+            errorEditSpan.textContent = 'Objeto inservível precisa de foto pra concluir.';
+            errorEditSpan.style.display = 'inline-block';
+
+            editObjSaveBtn.style = 'opacity: 0.5; cursor: not-allowed';
+            editObjSaveBtn.disabled = true;
+            editObjSaveBtn.title = 'Carregue uma imagem';
+
+            return;
+        };
+
+        errorEditSpan.style.display = 'none';
+
+        editObjSaveBtn.style = 'opacity: 1; cursor: pointer';
+        editObjSaveBtn.disabled = false;
+        editObjSaveBtn.title = 'Clique aqui para salvar as alterações';
+
+        editObjImage.setAttribute('src', URL.createObjectURL(file));
+        imageText.textContent = '';
+    });
+
+    editObjSaveBtn.addEventListener('click', async () => {
+        if (editObjSaveBtn.disabled) return;
+
+        const currentSelectedState = editObjStateInput.value;
+
+        const objName = editObjNameInput.value ?? '';
+        const objCode = editObjCodeInput.value ?? '';
+        const objLocal = editObjLocalInput.value.trim() ?? '';
+        const objState = editObjStateInput.value.trim() ?? '';
+        const objShcool = editObjSchoolInput.value ?? '';
+
+        let imgName = editObjImage.dataset.imageName;
+        let imgUrl = editObjImage.src || 'Sem imagem';
+
+        let photoFile = photoInput.files?.[0];
+
+        if (!objLocal || objLocal == 'Não informado') {
+            errorEditSpan.textContent = 'Informe o local do objeto pra concluir.';
+            errorEditSpan.style.display = 'inline-block';
+
+            editObjSaveBtn.style = 'opacity: 0.5; cursor: not-allowed';
+            editObjSaveBtn.disabled = true;
+
+            return;
+        };
+
+        if (currentSelectedState == 'Inservível' && !photoFile && !editObjImage.src) {
+            errorEditSpan.textContent = 'Objeto inservível precisa de foto pra concluir.';
+            errorEditSpan.style.display = 'inline-block';
+
+            editObjSaveBtn.style = 'opacity: 0.5; cursor: not-allowed';
+            editObjSaveBtn.disabled = true;
+            editObjSaveBtn.title = 'Carregue uma imagem'
+
+            return;
+        };
+
+        editObjSaveBtn.style = 'opacity: 0.5; cursor: not-allowed';
+        editObjSaveBtn.disabled = true;
+        editObjSaveBtn.title = 'Enviando...';
+
+        if (checkIcon) checkIcon.style.display = 'none';
+        if (loaderEditIcon) loaderEditIcon.style.display = 'inline-block';
+        if (editObjSaveText) editObjSaveText.textContent = 'Enviando...';
+
+        try {
+            if (photoFile) {
+                const extensao = photoFile.name.split('.').pop()?.toLowerCase() || 'jpg';
+                imgName = `${objCode}-${Date.now()}.${extensao}`;
+
+                if (imgName) {
+                    await supabaseC.storage.from('codeReaderImgFiles').remove(`private/${imgName}`);
+                };
+
+                const { error: uploadError } = await supabaseC.storage.from('codeReaderImgFiles').upload(`private/${imgName}`, photoFile);
+
+                if (uploadError) throw uploadError;
+
+                const { data: publicUrl } = await supabaseC.storage.from('codeReaderImgFiles').getPublicUrl(`private/${imgName}`);
+
+                imgUrl = publicUrl.publicUrl;
+            };
+
+            const pendencia = !((objLocal.trim() !== '' && objLocal !== 'Não informado') && (objState !== 'Inservível' || Boolean(photoFile || imgUrl)));
+
+            const { error: updateError } = await supabaseC.from('ObjInfo').update({
+                objLocal: objLocal,
+                objState: objState,
+                img_url: imgUrl,
+                img_name: imgName,
+                pendencia: pendencia,
+            }).eq("objCode", objCode);
+
+            if (updateError) throw updateError;
+
+            [
+                editObjNameInput,
+                editObjCodeInput,
+                editObjLocalInput,
+                editObjStateInput,
+                editObjSchoolInput,
+            ].forEach((input) => {
+                input.value = '';
+            });
+
+            if (checkIcon) checkIcon.style.display = 'inline-block';
+            if (loaderEditIcon) loaderEditIcon.style.display = 'none';
+            if (editObjSaveText) editObjSaveText.textContent = 'Salvar alterações';
+
+            editModal.classList.remove('active');
+
+            const escola = escolaSelecionada?.value;
+            if (escola) loadDatabase(escola, true, objCode);
+
+            photoFile = null;
+            imgUrl = null;
+            imgName = null;
+
+            errorEditSpan.textContent = '';
+            errorEditSpan.style.display = 'none';
+
+            editObjSaveBtn.style = 'opacity: 1; cursor: pointer';
+            editObjSaveBtn.disabled = false;
+            editObjSaveBtn.title = 'Clique aqui para salvar as alterações';
+        } catch (err) {
+            console.error("Erro ao enviar o objeto:", err);
+            errorEditSpan.textContent = `Erro ao atualizar objeto: ${err}`;
+            errorEditSpan.style.display = 'inline-block';
+        }
+    });
+
+    editModal.addEventListener('click', (e) => {
+        if (e.target == editModal) editModal.classList.remove('active');
+    });
+
+    [document.getElementById('editObjClose'), document.getElementById('editObjCancel')].forEach((btn) => {
+        btn.addEventListener('click', () => editModal.classList.remove('active'));
+    });
+
+    function openModal(name, code, local, state, school, pendencia, imgUrl, imgName) {
+        editObjNameInput.value = name ?? '';
+        editObjCodeInput.value = code ?? '';
+        editObjLocalInput.value = local ?? '';
+        editObjStateInput.value = state ?? '';
+        editObjSchoolInput.value = school ?? '';
+
+        editObjPendenciaBadge.textContent = pendencia ? 'Pendente' : 'Concluído';
+        editObjPendenciaBadge.classList.add(pendencia ? 'badge-pendente' : 'badge-nao-pendente');
+
+        if (imgUrl == 'Sem imagem') {
+            editObjImage.removeAttribute('src');
+            imageText.textContent = 'Sem imagem. Clique aqui para tirar uma foto do objeto.'
+        };
+
+        if (imgUrl !== 'Sem imagem') {
+            editObjImage.src = imgUrl;
+            editObjImage.dataset.imageName = imgName;
+        };
+
+        editModal.classList.add('active');
+    };
+
     async function loadDatabase(schoolName, scroll = false, customCode) {
         let total = 0;
         let concluidos = 0;
@@ -182,13 +421,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         [statSub, statSubPendentes, subConcluido].forEach((e) => {
             e.style.opacity = 1;
-        })
+        });
+
         const { data, error } = await supabaseC.from('ObjInfo').select('*').eq('objSchool', schoolName);
 
         if (error) {
             console.error('Erro ao carregar os objetos da escola:', error.message, error.details, error.hint);
             return;
-        }
+        };
 
         if (data) {
             dataTableBody.innerHTML = '';
@@ -200,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
             statPendentes.textContent = 0;
             statConcluido.textContent = 0;
 
-            data.forEach((d) => {
+            await data.forEach((d) => {
                 if (!d.pendencia) concluidos += 1;
 
                 var ih = null;
@@ -222,9 +462,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td>${d.objLocal}</td>
                     <td><span class="item-badge ${d.pendencia ? 'badge-pendente' : 'badge-nao-pendente'}">${d.pendencia ? 'Pendente' : 'Concluído'}</span></td>
                     <td>
-                        <div class="table-actions" style="${d.pendencia ? 'display: none' : 'display: inline-block'}">
-                            <button class="btn-table redoBtn" title="Refazer vistoria" id="redoBtn" data-code="${d.objCode}">
+                        <div class="table-actions">
+                            <button class="btn-table redoBtn" title="Refazer vistoria" id="redoBtn" data-code="${d.objCode}" style="${d.pendencia ? 'display: none' : 'display: inline-block'}">
                                 <i data-lucide="rotate-ccw"></i> Refazer
+                            </button>
+                            <button class="btn-table editBtn" title="Editar informações do objeto" id="editBtn" data-code="${d.objCode}">
+                                <i data-lucide="pencil"></i> Editar
                             </button>
                         </div>
                     </td>
@@ -242,21 +485,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     confirmReModal.classList.add('active');
                 });
 
-                if (scroll && customCode) {
-                    if (tr.dataset.tableCode == customCode) {
-                        tr.scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'center',
-                            inline: 'nearest'
-                        });
+                const editBtn = tr.querySelector('.editBtn');
 
-                        tr.classList.add('is-flashing');
+                editBtn.addEventListener('click', () => {
+                    const objCode = editBtn.dataset.code;
 
-                        setTimeout(() => {
-                            tr.classList.remove('is-flashing')
-                        }, 1500);
-                    }
-                };
+                    if (!objCode) return;
+
+                    openModal(d.objName, d.objCode, d.objLocal, d.objState, d.objSchool, d.pendencia, d.img_url, d.img_name);
+                });
 
                 dataTableBody.appendChild(tr);
                 lucide.createIcons();
@@ -266,6 +503,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 statTotal.textContent = Number(statTotal.textContent) + 1;
             });
+
+            if (scroll && customCode) {
+                const tr = document.querySelector(`tr[data-table-code="${customCode}"]`)
+
+                tr.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center',
+                    inline: 'nearest'
+                });
+
+                tr.classList.add('is-flashing');
+
+                setTimeout(() => {
+                    tr.classList.remove('is-flashing')
+                }, 2500);
+            };
 
             [statSub, statSubPendentes, subConcluido].forEach((e) => {
                 e.style.opacity = 0;
@@ -459,7 +712,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btnAddItemDefaultIcon.style.display = 'inline-block';
             btnAddItemLoaderIcon.style.display = 'none';
 
-            if (escola) await loadDatabase(escola); 
+            if (escola) await loadDatabase(escola);
         }, 2000);
     };
 
