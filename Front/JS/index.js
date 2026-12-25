@@ -830,6 +830,48 @@ document.addEventListener('DOMContentLoaded', () => {
         btnExportItem.disabled = false;
     });
 
+    const dataSearch = document.getElementById('dataSearch');
+    const dataSearchClear = document.getElementById('dataSearchClear');
+
+    let currentFilter = 'todos';
+    let termo = '';
+
+    function aplicarFiltro() {
+        const termoLower = termo.toLowerCase();
+
+        document.querySelectorAll('#dataTableBody tr').forEach((tr) => {
+            const texto = tr.textContent.toLowerCase();
+            const textoBadge = tr.querySelector('.item-badge')?.textContent.toLowerCase() || '';
+
+            // 2. Exceção para "todos" e 3. termo em minúsculo
+            const passaFiltro = currentFilter === 'todos' || textoBadge.includes(currentFilter);
+            const passaBusca = termoLower === '' || texto.includes(termoLower);
+
+            tr.style.display = (passaFiltro && passaBusca) ? '' : 'none';
+        });
+    }
+
+    dataSearch.addEventListener('input', () => {
+        termo = dataSearch.value.trim();
+        aplicarFiltro();
+    });
+
+    const dataFilterButtons = document.querySelectorAll('.data-filters button');
+
+    dataFilterButtons.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            currentFilter = e.currentTarget.dataset.filter.toLowerCase();
+
+            dataFilterButtons.forEach((button) => {
+                button.classList.remove('active');
+            });
+
+            document.querySelector(`.data-filters [data-filter="${currentFilter}"]`).classList.add('active');
+
+            aplicarFiltro();
+        });
+    });
+
     verifyLogin();
     lucide.createIcons();
 });

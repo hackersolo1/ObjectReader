@@ -1896,6 +1896,150 @@ button {
 }
 
 /* =============================================
+   BARRA DE PESQUISA (DADOS)
+   ============================================= */
+.data-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 20px;
+    padding: 0 14px;
+    background: var(--white);
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.data-search:focus-within {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px var(--purple-bg);
+}
+
+.data-search [data-lucide],
+.data-search svg {
+    width: 18px;
+    height: 18px;
+    color: var(--gray-400);
+    flex-shrink: 0;
+}
+
+.data-search__input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--gray-800);
+}
+
+.data-search__input::placeholder {
+    color: var(--gray-400);
+}
+
+/* Esconde o "x" nativo do type="search" (temos o nosso botão) */
+.data-search__input::-webkit-search-cancel-button,
+.data-search__input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.data-search__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--gray-400);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background var(--transition), color var(--transition);
+}
+
+.data-search__clear:hover {
+    background: var(--gray-100);
+    color: var(--gray-800);
+}
+
+.data-search__clear[hidden] {
+    display: none;
+}
+
+.data-search__clear [data-lucide],
+.data-search__clear svg {
+    width: 16px;
+    height: 16px;
+}
+
+@media (max-width: 768px) {
+    .data-search {
+        margin-top: 14px;
+    }
+
+    /* 16px evita o zoom automático do iOS ao focar o campo */
+    .data-search__input {
+        font-size: 16px;
+    }
+}
+
+/* =============================================
+   FILTROS DE PENDÊNCIA (DADOS)
+   ============================================= */
+.data-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.data-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    background: var(--white);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 999px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.data-filter:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-400);
+    color: var(--gray-800);
+}
+
+.data-filter.active {
+    background: var(--gray-800);
+    border-color: var(--gray-800);
+    color: var(--white);
+}
+
+.data-filter:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--purple-bg);
+}
+
+@media (max-width: 768px) {
+    .data-filter {
+        flex: 1;
+        padding: 9px 10px;
+    }
+}
+
+/* =============================================
    INFORMAÇÕES TÉCNICAS
    ============================================= */
 .info-grid {

@@ -278,6 +278,29 @@
                     </div>
                 </div>
 
+                <div class="data-search" role="search">
+                    <i data-lucide="search"></i>
+                    <input type="search" id="dataSearch" class="data-search__input"
+                        placeholder="Buscar por nome, código ou local..." autocomplete="off"
+                        aria-label="Buscar objetos" />
+                    <button type="button" class="data-search__clear" id="dataSearchClear" aria-label="Limpar busca"
+                        hidden>
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+
+                <div class="data-filters" role="group" aria-label="Filtrar por pendência">
+                    <button type="button" class="data-filter active" data-filter="todos" aria-pressed="true">
+                        Todos
+                    </button>
+                    <button type="button" class="data-filter" data-filter="pendente" aria-pressed="false">
+                        Pendentes
+                    </button>
+                    <button type="button" class="data-filter" data-filter="concluído" aria-pressed="false">
+                        Concluídos
+                    </button>
+                </div>
+
                 <!-- Data table (desktop) / card list (mobile) -->
                 <div class="section-card desktop-only" style="margin-top: 20px">
                     <div class="section-header">
