@@ -619,7 +619,7 @@ manualCodeBtn.addEventListener('click', async () => {
 
     if (!codigo) return;
 
-    modoDeEscaneamento = manual;
+    modoDeEscaneamento = 'manual';
 
     setStatus("Buscando no banco de dados...");
     objPanel.style.display = "block";
@@ -650,7 +650,7 @@ manualCodeInput.addEventListener('keydown', async (e) => {
 
         if (!codigo) return;
 
-        modoDeEscaneamento = manual;
+        modoDeEscaneamento = 'manual';
 
         setStatus("Buscando no banco de dados...");
         objPanel.style.display = "block";
