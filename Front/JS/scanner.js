@@ -500,7 +500,7 @@ function showObjInfo(d) {
 
     updateSendState();
 
-    objImage.src = d.img_url || "https://i.ibb.co/JRh6XXLt/object-reader-foto-placeholder-transparent.png";
+    objImage.src = d.img_url == 'Sem imagem' ? 'https://i.ibb.co/JRh6XXLt/object-reader-foto-placeholder-transparent.png' : d.img_url;
 
     objPanel.style.display = "block";
     objLoading.style.display = "none";
@@ -521,6 +521,8 @@ btnUse.addEventListener("click", async () => {
     objLoading.style.display = "flex";
     objContent.style.display = "none";
     objError.style.display = "none";
+
+    modoDeEscaneamento = 'scan';
 
     const { data, error } = await supabaseC
         .from("ObjInfo")
@@ -556,6 +558,7 @@ sendObj?.addEventListener("click", async () => {
     try {
         if (photoFile) {
             const extensao = photoFile.name.split(".").pop()?.toLowerCase() || "jpg";
+            
             imgName = `${obj.objCode}-${Date.now()}.${extensao}`;
 
             if (obj.img_name) {
@@ -576,7 +579,13 @@ sendObj?.addEventListener("click", async () => {
         };
 
         const estado = (objStateInput?.value || "").trim() || obj.objState || "Desconhecido";
-        const atualizacao = { objLocal: local, objState: estado, pendencia: false };
+        const atualizacao = { 
+            objLocal: local, 
+            objState: estado, 
+            pendencia: false ,
+            origem_leitura: modoDeEscaneamento,
+        };
+
         if (photoFile) {
             atualizacao.img_url = imgUrl;
             atualizacao.img_name = imgName;
@@ -593,7 +602,9 @@ sendObj?.addEventListener("click", async () => {
         photoFile = null;
         photoInput.value = "";
         enviado = true;
+
         renderPendencia(currentObj);
+
         if (sendLabel) sendLabel.textContent = "Enviado";
         if (needsPhoto) needsPhoto.hidden = !precisaNovaFoto(currentObj);
 
@@ -605,9 +616,12 @@ sendObj?.addEventListener("click", async () => {
         document.dispatchEvent(new CustomEvent("objinfo:updated"));
     } catch (err) {
         console.error("Erro ao enviar o objeto:", err);
+
         setStatus(err?.message || "Erro ao enviar o objeto.", true);
         setSendVisual("idle");
+
         if (sendLabel) sendLabel.textContent = currentObj?.pendencia ? "Enviar" : "Enviar alterações";
+
         updateSendState();
     };
 });

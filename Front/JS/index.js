@@ -342,6 +342,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 img_url: imgUrl,
                 img_name: imgName,
                 pendencia: pendencia,
+                origem_leitura: tipo_escaneamento == 'scan' ? 'scan' : 'manual',
             }).eq("objCode", objCode);
 
             if (updateError) throw updateError;
@@ -390,22 +391,24 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', () => editModal.classList.remove('active'));
     });
 
-    function openModal(name, code, local, state, school, pendencia, imgUrl, imgName) {
+    let tipo_escaneamento;
+
+    function openModal(name, code, local, state, school, pendencia, imgUrl, imgName, tipo) {
         editObjNameInput.value = name ?? '';
         editObjCodeInput.value = code ?? '';
         editObjLocalInput.value = local ?? '';
         editObjStateInput.value = state ?? '';
         editObjSchoolInput.value = school ?? '';
 
+        tipo_escaneamento = tipo;
+
         editObjPendenciaBadge.textContent = pendencia ? 'Pendente' : 'Concluído';
         editObjPendenciaBadge.classList.add(pendencia ? 'badge-pendente' : 'badge-nao-pendente');
 
-        if (imgUrl == 'Sem imagem') {
+        if (imgUrl == 'Sem imagem' || imgUrl == null) {
             editObjImage.removeAttribute('src');
-            imageText.textContent = 'Sem imagem. Clique aqui para tirar uma foto do objeto.'
-        };
-
-        if (imgUrl !== 'Sem imagem') {
+            imageText.textContent = 'Sem imagem. Clique aqui para tirar uma foto do objeto.';
+        } else {
             editObjImage.src = imgUrl;
             editObjImage.dataset.imageName = imgName;
         };
@@ -492,7 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (!objCode) return;
 
-                    openModal(d.objName, d.objCode, d.objLocal, d.objState, d.objSchool, d.pendencia, d.img_url, d.img_name);
+                    openModal(d.objName, d.objCode, d.objLocal, d.objState, d.objSchool, d.pendencia, d.img_url, d.img_name, d.origem_leitura);
                 });
 
                 dataTableBody.appendChild(tr);
