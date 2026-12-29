@@ -1322,6 +1322,75 @@ button {
 }
 
 /* ---------------------------------------------
+   SCANNER — CÓDIGO MANUAL
+   --------------------------------------------- */
+.manual-code {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--gray-100);
+}
+
+.manual-code__field {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 0 14px;
+    background: var(--white);
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.manual-code__field:focus-within {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px var(--purple-bg);
+}
+
+.manual-code__field [data-lucide],
+.manual-code__field svg {
+    width: 18px;
+    height: 18px;
+    color: var(--gray-400);
+    flex-shrink: 0;
+}
+
+.manual-code__input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--gray-800);
+}
+
+.manual-code__input::placeholder {
+    color: var(--gray-400);
+}
+
+.manual-code__btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .manual-code {
+        flex-direction: column;
+    }
+
+    /* 16px evita o zoom automático do iOS ao focar o campo */
+    .manual-code__input {
+        font-size: 16px;
+    }
+}
+
+/* ---------------------------------------------
    SCANNER — PAINEL DO OBJETO ENCONTRADO
    --------------------------------------------- */
 .obj-result-panel {

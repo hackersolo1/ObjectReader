@@ -191,6 +191,19 @@
                             </div>
                             <p class="status" id="statusMsg">Clique em "Iniciar Scanner" e permita o acesso à câmera.
                             </p>
+
+                            <!-- Alternativa sem câmera/foto: digitar o código -->
+                            <div class="manual-code">
+                                <div class="manual-code__field">
+                                    <i data-lucide="keyboard"></i>
+                                    <input type="text" id="manualCodeInput" class="manual-code__input"
+                                        placeholder="Ou digite o código manualmente..." autocomplete="off"
+                                        spellcheck="false" aria-label="Digitar código manualmente" />
+                                </div>
+                                <button type="button" class="btn-secondary manual-code__btn" id="manualCodeBtn">
+                                    <i data-lucide="search"></i> Buscar
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Side panel (desktop) / result panel (mobile) -->
@@ -257,7 +270,6 @@
                     </div>
                 </div>
             </div>
-        </div>
 
         <!-- ── DADOS ── -->
         <div class="page" data-page="dados">
@@ -474,6 +486,7 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
     <!-- /main-content -->
     <!-- /app-wrapper -->

@@ -648,6 +648,20 @@ document.addEventListener('DOMContentLoaded', () => {
         await sendToDatabase(fileData);
     });
 
+    function parseDateBR(valor) {
+        if (!valor || valor === '-' || String(valor).trim() === '') return null;
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) return valor;
+
+        const partes = String(valor).split('/');
+        if (partes.length === 3) {
+            const [dia, mes, ano] = partes;
+            return `${ano}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+        }
+
+        return null;
+    }
+
     async function sendToDatabase(fileData) {
         if (!Array.isArray(fileData)) {
             console.error('sendToDatabase esperava um Array, mas recebeu:', data);
@@ -657,8 +671,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const escola = escolaSelecionada?.value;
 
         fileData.forEach(async (d) => {
+            const unidade_responsavel = d['UNIDADE RESPONSÁVEL'];
             const plaqueta = d['PLAQUETA'];
             const nome = d['DESCRIÇÃO PATRIMONIO'];
+            const cedido_para = d['CEDIDO PARA'];
+            const classe = d['CLASSE'];
+            const data_aquisicao = d['DATA \nAQUISIÇÃO'];
+            const data_cessao_inicio = d['DATA CESSÃO INICIO'];
+            const data_cessao_fim = d['DATA CESSÃO FIM'];
+            const tipo_incorporacao = d['TIPO \nINCORPORAÇÃO'];
+            const valor_aquisicao = d['VALOR \nAQUISIÇÃO'];
+            const valor_avaliacao = d['VALOR AVALIAÇÃO'];
+            const valor_liquido = d['VALOR \nLÍQUIDO'];
+            const situacao_atual = d['SITUAÇÃO ATUAL'];
+            const nao_encontrado = d['NÃO ENCONTRADO'];
+            const nao_encontrado_data = d['NÃO ENCONTRADO DATA'];
             const estado = d['ESTADO DE \nCONS'];
             const local = 'Não informado';
             const imagem = 'Sem imagem';
@@ -682,9 +709,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 };
             } else {
                 const { error: error3 } = await supabaseC.from('ObjInfo').insert({
+                    unidade_responsavel: unidade_responsavel,
                     objCode: plaqueta,
                     objName: nome,
+                    cedido_para: cedido_para,
+                    classe: classe,
                     objState: estado,
+                    data_aquisicao: parseDateBR(data_aquisicao),
+                    data_cessao_inicio: parseDateBR(data_cessao_inicio),
+                    data_cessao_fim: parseDateBR(data_cessao_fim),
+                    tipo_incorporacao: tipo_incorporacao,
+                    valor_aquisicao: valor_aquisicao,
+                    valor_avaliacao: valor_avaliacao,
+                    valor_liquido: valor_liquido,
+                    situacao_atual: situacao_atual,
+                    nao_encontrado: nao_encontrado,
+                    nao_encontrado_data: parseDateBR(nao_encontrado_data),
                     objLocal: local,
                     objSchool: escola,
                     img_url: imagem,
@@ -770,6 +810,10 @@ document.addEventListener('DOMContentLoaded', () => {
         confirmReModal.classList.remove('active');
     });
 
+    function validarValor(valor) {
+        return valor === null ? "-" : valor;
+    };
+
     const btnExportItem = document.getElementById('btnExportItem');
     let dados = [];
 
@@ -795,21 +839,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (d.objSchool !== escolaSelecionada?.value) return;
 
                 const dadosObjeto = {
-                    'UNIDADE RESPONSÁVEL': 'SEED/NREMTN/LOGISTICA',
+                    'UNIDADE RESPONSÁVEL': d.unidade_responsavel,
                     'PLAQUETA': d.objCode,
                     'DESCRIÇÃO PATRIMONIO': d.objName,
-                    'CEDIDO PARA': '-',
-                    'CLASSE': 'Equipamentos de Processamento de Dados',
+                    'CEDIDO PARA': validarValor(d.cedido_para),
+                    'CLASSE': d.classe,
                     'ESTADO DE \nCONS': d.objState,
-                    'DATA \nAQUISIÇÃO': '09/12/2025',
-                    'DATA CESSÃO INICIO': '',
-                    'DATA CESSÃO FIM': '',
-                    'TIPO \nINCORPORAÇÃO': 'Inventário',
-                    'VALOR \nAQUISIÇÃO': 0.00,
-                    'VALOR \nLÍQUIDO': 0.00,
-                    'SITUAÇÃO ATUAL': 'Em Almoxarifado',
-                    'NÃO ENCONTRADO': '',
-                    'NÃO ENCONTRADO DATA': '',
+                    'DATA \nAQUISIÇÃO': d.data_aquisicao,
+                    'DATA CESSÃO INICIO': validarValor(d.data_cessao_inicio),
+                    'DATA CESSÃO FIM': validarValor(d.data_cessao_fim),
+                    'TIPO \nINCORPORAÇÃO': d.tipo_incorporacao,
+                    'VALOR \nAQUISIÇÃO': d.valor_aquisicao,
+                    'VALRO AVALIAÇÃO': d.valor_avaliacao,
+                    'VALOR \nLÍQUIDO': d.valor_liquido,
+                    'SITUAÇÃO ATUAL': d.situacao_atual,
+                    'NÃO ENCONTRADO': validarValor(d.nao_encontrado),
+                    'NÃO ENCONTRADO DATA': validarValor(d.nao_encontrado_data),
                     'LINK IMAGEM': d.img_url,
                 };
 

@@ -39,6 +39,9 @@ const sentIcon = document.getElementById("sentIcon");
 
 const escolaSelecionada = document.getElementById('escolaSelecionada');
 
+const manualCodeInput = document.getElementById('manualCodeInput');
+const manualCodeBtn = document.getElementById('manualCodeBtn');
+
 // Botões do scanner
 const btnTakePhoto = document.getElementById('btnTakePhoto');
 const photoScanInput = document.createElement('input');
@@ -497,7 +500,7 @@ function showObjInfo(d) {
 
     updateSendState();
 
-    objImage.src = d.img_url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSx8k7scWzVok_KNTIgvWUIx-eNyftqwOrx9g&s";
+    objImage.src = d.img_url || "https://i.ibb.co/JRh6XXLt/object-reader-foto-placeholder-transparent.png";
 
     objPanel.style.display = "block";
     objLoading.style.display = "none";
@@ -606,5 +609,69 @@ sendObj?.addEventListener("click", async () => {
         setSendVisual("idle");
         if (sendLabel) sendLabel.textContent = currentObj?.pendencia ? "Enviar" : "Enviar alterações";
         updateSendState();
+    };
+});
+
+let modoDeEscaneamento;
+
+manualCodeBtn.addEventListener('click', async () => {
+    const codigo = manualCodeInput.value.trim();
+
+    if (!codigo) return;
+
+    modoDeEscaneamento = manual;
+
+    setStatus("Buscando no banco de dados...");
+    objPanel.style.display = "block";
+    objLoading.style.display = "flex";
+    objContent.style.display = "none";
+    objError.style.display = "none";
+
+    const { data, error } = await supabaseC
+        .from("ObjInfo")
+        .select("*")
+        .eq("objCode", codigo)
+        .single();
+
+    objLoading.style.display = "none";
+
+    if (error || !data) {
+        objError.style.display = "flex";
+        setStatus("Objeto não encontrado.", true);
+        return;
+    };
+
+    showObjInfo(data);
+});
+
+manualCodeInput.addEventListener('keydown', async (e) => {
+    if (e.key == 'Enter') {
+        const codigo = manualCodeInput.value.trim();
+
+        if (!codigo) return;
+
+        modoDeEscaneamento = manual;
+
+        setStatus("Buscando no banco de dados...");
+        objPanel.style.display = "block";
+        objLoading.style.display = "flex";
+        objContent.style.display = "none";
+        objError.style.display = "none";
+
+        const { data, error } = await supabaseC
+            .from("ObjInfo")
+            .select("*")
+            .eq("objCode", codigo)
+            .single();
+
+        objLoading.style.display = "none";
+
+        if (error || !data) {
+            objError.style.display = "flex";
+            setStatus("Objeto não encontrado.", true);
+            return;
+        };
+
+        showObjInfo(data);
     };
 });
