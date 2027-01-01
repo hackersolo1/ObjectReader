@@ -920,6 +920,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    logoutBtn.addEventListener('click', async () => {
+        const { error } = await supabaseC.auth.signOut();
+
+        if (error) {
+            console.log(`Erro ao fazer logout: ${error}`);
+            return;
+        };
+
+        await verifyLogin();
+    });
+
     verifyLogin();
     lucide.createIcons();
 });
